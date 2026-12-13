@@ -539,6 +539,7 @@ function free(){if(view!==-1||!document.body.classList.contains('tour')){view=-1
 function visit(i){
  view=i;let height=[5.5,4.3,8.1,4.9,6.8][index]
  target=[[9,height,13,-.55,-.075],[1,2.35,14,0,[.28,.2,.34,.18,.32][index]],[-12,16,17,.6,-.42]][i]
+ if(index===4&&i===2)target=[-10,7.2,19,.55,.142]
  if(index===3&&i===1)target=[-1,2.5,13,.12,.12]
  if(index===3&&i===0)target=[-6,5.5,17,.64,-.09]
  if(aspect<.9&&i===0&&index!==3)target=[8,height,16,-.41,-.05]
@@ -638,4 +639,3 @@ function frame(ms){
 }
 resize();tune(2);requestAnimationFrame(frame)
 </script></body></html>
-
