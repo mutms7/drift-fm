@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift FM · Generative radio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101324;color:#fff5de;font:15px Arial,sans-serif;--a:#ffb372;--p:6vw}canvas,#veil{position:fixed;inset:0;width:100%;height:100%;z-index:-2}#veil{z-index:-1;background:linear-gradient(90deg,#100d22a8,transparent 65%),linear-gradient(#090f2344,transparent 27%,transparent 61%,#090c1ae8 94%)}
+header,footer,main{position:absolute;left:var(--p);right:var(--p)}header,nav,.row,.brand,.tools,button,.level{display:flex;align-items:center}header,.row{justify-content:space-between}header{top:5vh}.brand{font:bold 27px Arial;letter-spacing:-1.5px;gap:12px}.brand span{font-weight:400}.brand svg{width:42px;height:38px;color:var(--a)}
+button{background:none;color:inherit;border:0;justify-content:center;cursor:pointer;gap:10px;font:inherit;padding:0;min-width:40px;height:42px;transition:.2s}button:hover{color:var(--a);transform:translateY(-2px)}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tools{gap:20px}.pill{border:1px solid #fff6;border-radius:30px;padding:0 20px;font-size:14px;background:#16142a22}
+main{top:43%;transform:translateY(-50%);right:auto}.mono,small{font:12px Consolas,monospace;letter-spacing:2px;text-transform:uppercase}#freq{color:var(--a);display:flex;gap:14px;align-items:center}#freq:before{content:"";width:32px;height:1px;background:currentColor}
+h1{font:italic clamp(74px,10vw,184px)/1 'Times New Roman',serif;letter-spacing:-.065em;margin:14px 0 16px -.04em}p{margin:0;font-size:clamp(15px,1.28vw,23px);letter-spacing:.02em;line-height:1.5}
+nav{margin-top:5vh;gap:18px}#play{width:72px;height:72px;border-radius:50%;background:#fff5de;color:#201924;box-shadow:0 5px 40px #20102322}#play:hover{background:var(--a);transform:scale(1.06)}#play svg{width:29px;height:29px;fill:currentColor;stroke:none}.level{margin-left:12px;border-left:1px solid #fff5;padding-left:18px;gap:7px}input{width:95px;accent-color:#ffedd3;height:4px;cursor:pointer}
+footer{bottom:5vh}#dial{position:relative;display:flex;justify-content:space-between;height:78px;align-items:center;touch-action:pan-y;margin:12px 3px 0;cursor:pointer}i{height:13px;width:1px;background:#fff6;pointer-events:none}i:nth-child(5n+1){height:23px;background:#fffa}i:nth-child(10n+1){height:32px}#dial button{position:absolute;top:0;transform:translateX(-50%);height:100%;width:15%;flex-direction:column;gap:7px;font:13px Consolas,monospace;letter-spacing:1px}b{height:40px;width:2px;background:currentColor}#dial button[aria-current=true]{color:var(--a)}[aria-current=true] b{box-shadow:0 0 12px currentColor;height:51px;width:3px}#dial button:before{content:"";height:10px}#dial button[aria-current=true]:before{position:absolute;top:-4px;border:5px solid transparent;border-top:7px solid}
+.row{border-bottom:1px solid #fff4;padding-bottom:15px}small{font-size:11px;letter-spacing:1.6px}.live{display:flex;align-items:center;gap:10px}.live:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.on{color:var(--a)}
+dialog{background:#121625f7;color:inherit;width:min(440px,90vw);border:1px solid #fff3;border-radius:24px;padding:28px}dialog::backdrop{background:#09081a66;backdrop-filter:blur(9px)}dialog>button{width:100%;justify-content:flex-start;height:65px;border-bottom:1px solid #fff2;font:italic 26px Georgia}dialog small{color:var(--a);width:74px}dialog p{margin-top:20px;font:14px/1.6 Arial;color:#fffd}
+@media(max-width:700px){header{top:3vh}.tools{gap:5px}.pill{padding:0 12px}.brand{font-size:22px;gap:6px}.brand svg{width:32px}main{top:auto;bottom:24%;transform:none}h1{font-size:18vw;margin:10px 0}nav{gap:7px;margin-top:3vh}#play{height:58px;width:58px}.level{margin-left:4px;padding-left:5px;gap:1px}input{width:16vw}footer{bottom:3vh}#dial{height:65px}#dial button{font-size:11px}i:nth-child(even){opacity:0}#veil{background:linear-gradient(#12112255,transparent 25%,#0a0c2199 54%,#090c1af5 94%)}small,.mono{font-size:10px}}
+@media(max-height:550px){header{top:1vh}main{top:43%;bottom:auto;transform:translateY(-50%)}h1{font-size:14vh;margin:4px 0}nav{margin-top:1vh}#play{width:45px;height:45px}footer{bottom:1vh}footer .row{display:none}#dial{height:60px}dialog{max-height:90vh}}
+</style>
+<body>
+<canvas id="art" aria-hidden="true"></canvas><canvas id="air" aria-hidden="true"></canvas><div id="veil"></div>
+<header><div class="brand"><svg viewBox="0 0 42 36" stroke-width="3"><path d="M2 18v2m6-9v16m6-22v27M20 9v18m6-24v30m6-21v12m6-8v4" style="stroke-width:3.5"/></svg><div>Drift<span> FM</span></div></div>
+<div class="tools"><button id="stations" class="pill"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Stations</button><button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<main><div aria-live="polite"><div id="freq" class="mono"></div><h1 id="title"></h1><p id="desc"></p></div>
+<nav><button id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7Z" fill="currentColor"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3L21 12 6 21Z"/></svg></button><button id="next" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor"/></svg></button>
+<div class="level"><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button><input aria-label="Volume" type="range" id="vol" value="60"></div></nav></main>
+<footer><div class="row"><small id="statusText" class="live">Standby</small><small>Generative radio</small></div><div id="dial" aria-label="Station tuner"></div></footer>
+<dialog id="menu"><div class="row"><span class="mono">Stations</span><button id="closeMenu" aria-label="Close">✕</button></div><section id="list"></section><p>Each station composes music as you listen. Use ← and → to tune, or press space to play and pause.</p></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const channels=[
+['88.4','Daybreak','Glass bells & morning mist','395675 f89182 ffd997 fffbc9 e8a87e b57679 805e74 4b455c 202e44 101925',50,84],
+['92.6','Evergreen','Soft strings & forest rain','0b374b 589b94 c2dfb3 efffd4 85b7a3 508d86 326668 224855 122f39 071c27',45,63],
+['96.8','Afterglow','Warm keys & distant waves','392f61 e96565 ffb35e fff7af f9915e cf5960 963e58 612d4d 321e3d 110f23',48,72],
+['101.0','Blue Hour','Electric piano & slow tides','111943 5355a1 e5a5be fcf4ed 9678ad 635f99 454981 283360 181f42 0a1229',43,82],
+['105.2','Orbit','Drifting synths & stardust','070b29 372562 a669ae f7dbff 845599 5c4481 423563 2f2153 171536 090c21',46,54]]
+let index=2,W,H,X,Y,colors,seed
+const rand=()=> (seed=seed*16807%2147483647)/2147483647
+const c=$('art').getContext('2d'),a=$('air').getContext('2d')
+function scene(){
+ seed=9123+index*777
+ const d=Math.min(devicePixelRatio,2,2400/innerWidth)
+ W=innerWidth;H=innerHeight
+ for(const ctx of [c,a]){ctx.canvas.width=W*d;ctx.canvas.height=H*d;ctx.scale(d,d)}
+ const mobile=W<=700,X0=mobile?.67:.723
+ X=W*X0;Y=H*(mobile?.27:.357)
+ const r=Math.min(W*.147,H*.132),p=colors
+ let sky=c.createLinearGradient(0,0,0,Y+2*r)
+ ;[0,.59,1].forEach((v,i)=>sky.addColorStop(v,p[i]))
+ c.fillStyle=sky;c.fillRect(0,0,W,H)
+ let glow=c.createRadialGradient(X,Y,r*.6,X,Y,r*3.5)
+ glow.addColorStop(0,p[2]+'ee');glow.addColorStop(1,p[2]+'00')
+ c.fillStyle=glow;c.fillRect(0,0,W,H)
+ for(let j=0;j<(index>=3?700:95);j++){c.fillStyle='rgba(255,255,240,'+rand()*.8+')';c.fillRect(rand()*W,rand()*Y*1.2,1.3,1.3)}
+ c.fillStyle=p[3];c.shadowBlur=35;c.shadowColor=p[3]+'99';c.beginPath();c.arc(X,Y,r,0,7);c.fill();c.shadowBlur=0
+ for(let j=0;j<52;j++){
+ let x=rand()*W,y=Y*(.42+rand()*.99),w=W*rand()*.13
+ c.fillStyle=j%2?p[2]+'24':p[1]+'22'
+ for(let k=0;k<14;k++)c.fillRect(x+rand()*w,y+rand()*H*.013,w*rand(),rand()*2)
+ }
+ function pine(x,y,h){
+ c.fillRect(x-h*.012,y-h,h*.024,h)
+ for(let k=0;k<25;k++){
+ let t=k/30,w=h*(.012+t*(.08+.14*rand())),b=y-h+t*h
+ c.beginPath();c.moveTo(x,b-h*.04);c.lineTo(x+w,b+h*.12);c.lineTo(x,b+h*.09);c.lineTo(x-w,b+h*.13);c.fill()
+ }}
+ for(let layer=0;layer<6;layer++){
+ c.fillStyle=p[4+layer]
+ let values=Array.from({length:2048},rand)
+ function height(x){
+ let t=x/W,v=0
+ for(let f=5;f<1800;f*=2){let u=t*f,k=Math.floor(u);v+=((values[k]-.5)*(1-u+k)+(values[k+1]-.5)*(u-k))*(.24*(5/f)**.81)}
+ return Y+H*(.133+layer*.087+v-Math.abs(t-X0)*.24-Math.max(0,t-.76)*layer*.164)
+ }
+ c.beginPath();c.moveTo(0,H)
+ for(let x=0;x<=W;x++)c.lineTo(x,height(x))
+ c.lineTo(W,H);c.fill()
+ if(layer>1)for(let x=0;x<W;x+=.6+rand()*layer)pine(x,height(x)+4,5+H*(.004+rand()**3*.00065*layer**3))
+ if(layer===4){
+ const x=W*.864,y=height(x)+5,s=Math.min(W/1180,H/810)
+ c.save();c.translate(x,y);c.scale(s,s)
+ c.lineWidth=3;c.strokeStyle=p[8]
+ const line=(x,y,u,v)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+ for(let side of [-1,1]){line(side*20,-76,side*27,24);line(side*20,-73,-side*22,-37);line(side*22,-37,-side*25,1)}
+ c.fillRect(-36,-79,72,5);c.fillRect(-25,-104,50,26)
+ c.beginPath();c.moveTo(-35,-103);c.lineTo(0,-117);c.lineTo(35,-103);c.fill()
+ c.lineWidth=1.4;line(13,-110,13,-148);line(-36,-87,36,-87)
+ for(let k=-36;k<=36;k+=9)line(k,-87,k,-76)
+ c.fillStyle='#ffdc89';c.shadowColor='#ff813e';c.shadowBlur=7
+ for(let k=-22;k<21;k+=8)c.fillRect(k,-101,6,10)
+ c.fillRect(12,-149,2,3);c.restore()
+ }}
+ let img=c.getImageData(0,0,c.canvas.width,c.canvas.height),data=img.data
+ for(let i=0;i<data.length;i+=4){let n=(Math.random()-.5)*18;data[i]+=n;data[i+1]+=n;data[i+2]+=n}
+ c.putImageData(img,0,0);motion(0)
+}
+function motion(t){
+ a.clearRect(0,0,W,H);a.strokeStyle=colors[9];a.lineWidth=1.5
+ if(index===1){a.strokeStyle='#efffff44';a.lineWidth=1;for(let j=0;j<250;j++){let x=(j*153.7+W-t*.04%W)%W,y=(j*57.13+t*.44)%H;a.beginPath();a.moveTo(x,y);a.lineTo(x-2,y+13);a.stroke()}}
+ else if(index===4){for(let j=0;j<65;j++){a.fillStyle='rgba(255,240,233,'+(.46+.42*Math.sin(t*.002+j))+')';a.fillRect((j*75.4+t*.006)%W,(j*49.8)%H,2,2)}}
+ else for(let j=0;j<7;j++){
+ let x=(X*.76+j*14+t*.011)%W,y=Y*.8+Math.sin(j*5)*13+Math.sin(t*.001+j)*3,w=3+j%3*1.5,h=Math.sin(t*.005+j)*w*.4
+ a.beginPath();a.moveTo(x-w,y-h);a.quadraticCurveTo(x-w*.4,y-2,x,y+1);a.quadraticCurveTo(x+w*.4,y-2,x+w,y-h);a.stroke()
+ }}
+let last=0
+function frame(t){if(t-last>40&&!matchMedia('(prefers-reduced-motion: reduce)').matches){motion(t);last=t}requestAnimationFrame(frame)}
+let audio,master,bus,timer,playing=false,beat,time,volume=60
+function tone(note,at,len,loud,attack,type='sine'){
+ const osc=audio.createOscillator(),g=audio.createGain(),pan=audio.createStereoPanner()
+ pan.pan.value=Math.random()*.9-.45;osc.type=type;osc.frequency.value=440*2**((note-69)/12)
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(loud,at+attack);g.gain.exponentialRampToValueAtTime(.0001,at+len)
+ osc.connect(g).connect(pan).connect(bus);osc.start(at);osc.stop(at+len+.03)
+}
+function schedule(){
+ let [,,,,root,bpm]=channels[index],step=30/bpm
+ if(time<audio.currentTime)time=audio.currentTime+.03
+ while(time<audio.currentTime+1.2){
+ let bar=Math.floor(beat/8),chord=[[0,4,7,11,14],[-3,0,4,7,11],[-5,-1,2,7,9],[-7,-3,0,4,7]][(bar+[0,1,0,3,2][index])%4]
+ if(beat%8===0){
+ tone(root+chord[0]-12,time,step*13,.145,.24)
+ chord.forEach((n,k)=>tone(root+n,time+k*.052,step*17,.061,index===1?1.1:.45,index===1?'triangle':'sine'))
+ }
+ if(beat%2===0||Math.random()<.27){
+ let n=root+12+chord[Math.floor(Math.random()*5)],v=.07+Math.random()*.05
+ tone(n,time,step*7,v,index===4?.32:.018,index===3?'triangle':'sine')
+ tone(n+(index===0?19:12),time,step*2,v*.21,.01)
+ }
+ time+=step;beat++
+ }}
+function stop(){
+ clearInterval(timer)
+ if(!bus)return
+ let old=bus;old.gain.setTargetAtTime(0,audio.currentTime,.08)
+ setTimeout(()=>old.disconnect(),600);bus=null
+}
+function start(){
+ stop();bus=audio.createGain();bus.connect(master)
+ const delay=audio.createDelay(2),echo=audio.createGain()
+ delay.delayTime.value=45/channels[index][5];echo.gain.value=.28
+ bus.connect(delay).connect(echo);echo.connect(delay);echo.connect(master)
+ let buf=audio.createBuffer(1,audio.sampleRate*6,audio.sampleRate),data=buf.getChannelData(0),z=0
+ for(let j=0;j<data.length;j++){z=z*.97+(Math.random()-.5)*.055;data[j]=(index===1?Math.random()*.07-.035:z*.39)*(.65-.35*Math.cos(j/data.length*6.283))}
+ let noise=audio.createBufferSource();noise.buffer=buf;noise.loop=true;noise.connect(bus);noise.start()
+ const current=bus;let check=setInterval(()=>{if(bus!==current){noise.stop();delay.disconnect();echo.disconnect();clearInterval(check)}},800)
+ beat=0;time=audio.currentTime+.03;schedule();timer=setInterval(schedule,250)
+}
+$('play').onclick=()=>{
+ if(!audio){audio=new AudioContext();master=audio.createGain();master.connect(audio.destination);adjust()}
+ audio.resume();playing=!playing
+ if(playing)start();else stop()
+ $('symbol').setAttribute('d',playing?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 3L21 12 6 21Z')
+ $('play').ariaLabel=playing?'Pause':'Play'
+ $('statusText').textContent=playing?'On air':'Standby';$('statusText').classList.toggle('on',playing)
+}
+function adjust(){
+ let v=+$('vol').value
+ if(master)master.gain.setTargetAtTime(v/100,audio.currentTime,.03)
+ $('mute').ariaLabel=v?'Mute':'Unmute'
+ $('waves').setAttribute('d',v?'M16 9q3 3 0 6m3-9q6 6 0 12':'M16 9l6 6m0-6-6 6')
+}
+$('vol').oninput=adjust
+$('mute').onclick=()=>{let v=+$('vol').value;if(v)volume=v;$('vol').value=v?0:volume;adjust()}
+function tune(i){
+ index=(i+5)%5
+ let [freq,name,desc,p]=channels[index]
+ colors=p.split(' ').map(v=>'#'+v)
+ document.body.style.setProperty('--a',['#ffdfab','#acedd4','#ffc38c','#e3ceff','#f2befc'][index])
+ $('freq').textContent=freq+' MHz';$('title').textContent=name;$('desc').textContent=desc
+ document.querySelectorAll('#dial button,#list button').forEach((b,k)=>b.setAttribute('aria-current',k%5===index))
+ scene();if(playing) start()
+}
+$('dial').innerHTML='<i></i>'.repeat(161)
+channels.forEach(([f,name],i)=>{
+ let b=document.createElement('button');b.innerHTML='<b></b>'+f;b.style.left=(10+20*i)+'%';b.ariaLabel=name+' '+f+' MHz'
+ b.onclick=()=>tune(i);$('dial').append(b)
+ let m=document.createElement('button');m.innerHTML='<small>'+f+'</small>'+name;m.onclick=()=>{$('menu').close();tune(i)};$('list').append(m)
+})
+$('dial').onclick=e=>{if(e.target===$('dial'))tune(Math.min(4,Math.max(0,Math.floor(e.offsetX/$('dial').clientWidth*5))))}
+$('prev').onclick=()=>tune(index-1);$('next').onclick=()=>tune(index+1)
+$('stations').onclick=()=>$('menu').showModal();$('closeMenu').onclick=()=>$('menu').close()
+if(!document.fullscreenEnabled)$('full').style.display='none'
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+onkeydown=e=>{
+ if($('menu').open||e.target===$('vol')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='ArrowRight')tune(index+1)
+ if(e.key==='ArrowLeft')tune(index-1)
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('play').click()}
+}
+let resize;onresize=()=>{clearTimeout(resize);resize=setTimeout(scene,90)}
+tune(2);requestAnimationFrame(frame)
+</script></body></html>
