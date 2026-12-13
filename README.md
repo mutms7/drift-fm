@@ -1,33 +1,42 @@
-# Drift FM
+# Drift FM · Sound Islands
 
-[**Listen to Drift FM**](https://drift-fm-ten.vercel.app/)
+[**Explore the islands**](https://drift-fm-ten.vercel.app/)
 
-A radio that composes ambient music as you listen. Tune to one of five stations to change the harmony, tempo, and landscape. Come back to the same frequency and the mountains will look familiar, but the melody will be different.
+Five little worlds on a radio dial. Follow the jetty to a lighthouse at sunset, glide between hot air balloons, or watch the northern lights from a mountain shrine. Press **Play** whenever you want the soundscape to start. You can explore in silence, too.
 
-[![Afterglow at 96.8 MHz, with a fire lookout above a forest at sunset](preview.png)](https://drift-fm-ten.vercel.app/)
+[![Afterglow, a striped lighthouse on a pine-covered island with the sunset reflected in the water](preview.png)](https://drift-fm-ten.vercel.app/)
 
 ## On the dial
 
-| Frequency | Station | Sound |
-| --- | --- | --- |
-| 88.4 MHz | Daybreak | Glass bells and morning mist |
-| 92.6 MHz | Evergreen | Soft strings and forest rain |
-| 96.8 MHz | Afterglow | Warm keys and distant waves |
-| 101.0 MHz | Blue Hour | Electric piano and slow tides |
-| 105.2 MHz | Orbit | Drifting synths and stardust |
+| MHz | Station | Listen for | Try this |
+| --- | --- | --- | --- |
+| 88.4 | Daybreak | Birds and a meadow breeze | Catch the wind to speed up the mill and lift the balloons |
+| 92.6 | Evergreen | Rain falling through pines | Clear the rain over the cedar lodge |
+| 96.8 | Afterglow | Swells breaking on the coast | Light the rotating beacon |
+| 101.0 | Blue Hour | Crickets and lapping water | Send the sailboats out across the inlet |
+| 105.2 | Orbit | High winds and ice chimes | Wake the aurora above the sky gate |
 
-## Listen offline
+## Fly around
 
-Download [index.html](index.html), open it in a modern browser, and press **Play**. The entire player runs in that one file, with no packages, server, or audio downloads.
+Choose **Explore island** and then **Next view** to visit three viewpoints at each frequency. Drag to turn, scroll or pinch to move, and use the plus and minus buttons to fly on touchscreens. Select **Radio** to reset the camera.
 
-- Click a frequency or use the left and right arrow keys to change stations.
-- Press Space to play or pause when the page has focus.
-- Use the speaker button to mute and the slider to adjust volume.
+| Key | Action |
+| --- | --- |
+| W A S D | Fly forward, left, back, or right |
+| Q / E | Descend or climb |
+| Arrow keys | Look around |
+| 1–5 | Change stations |
+| R | Return to the radio |
+| Space | Toggle playback when the page has focus |
 
-## How it works
+## Run locally
 
-The Web Audio API layers a bass note, sustained chords, and randomized notes from the current chord. Each station has its own root note and tempo. A delay adds echoes, and filtered noise creates the background texture.
+Open [index.html](index.html) in a modern browser. There is no build step. The scene and sound work offline. Bodoni Moda and Chivo Mono load from Google Fonts when available, with system fonts as a fallback.
 
-Canvas 2D draws the sky, ridgelines, trees, and lookout from a station-specific seed. A second canvas animates birds, rain, or stars. The animation respects your system’s reduced motion setting.
+## Inside the player
 
-To experiment, edit the `channels` array in [index.html](index.html). Each entry holds the frequency, name, description, color palette, MIDI root note, and tempo in beats per minute. Refresh the page to hear your changes.
+- **Scene** · A small WebGL renderer builds the islands, trees, buildings, birds, and boats from triangles. A mirrored camera pass supplies the water reflections. A second canvas draws rain, floating lights, and lantern glow.
+- **Sound** · Each station synthesizes a 32-second stereo buffer from filtered noise and oscillator envelopes. A two-second overlap blends the noise across the seam. Bird calls, droplets, crickets, and chimes wrap across the boundary. Web Audio loops the buffer and fades between stations. There are no recorded tracks, samples, or streaming services.
+- **Accessibility** · The page starts silent and respects reduced motion. A Canvas 2D fallback projects the same 3D models on devices without WebGL, with simpler water and sky effects.
+- **Customization** · Edit `stations` for the palette and labels, `build` for placement, `visit` for guided views, and `score` for the sound synthesis.
+
