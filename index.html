@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Signal Run · Drift FM</title>
+<title>Paperwake | The Island Flights</title>
 <meta name="description" content="Pilot a paper glider through 60 rings on five island courses. Chase perfect streaks and power up every island.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23152842'/%3E%3Cpath d='M4 22L36 6 23 34 18 23 30 11 15 21Z' fill='%23ffdb96'/%3E%3C/svg%3E">
+<link rel="preconnect"  href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Chivo+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#142336;color:#fff8e9;--p:5vw;font:15px 'Trebuchet MS',sans-serif;overflow:hidden;user-select:none;--accent:#ffd292}
@@ -64,20 +65,44 @@ h1{font-size:min(16vw,12vh)}#launch,#explore{padding:0 16px;font-size:14px;heigh
 #card{padding:24px}#bar .mono{letter-spacing:1px}
 }
 @media(max-height:550px){#middle{top:3vh}#tip{display:none}#launch,#explore{height:42px}h1{font-size:14vh}#card{padding:14px}#card h2{font-size:32px;margin:3px}#card p{margin:5px 0}}
+
+.brand{font:italic 500 27px 'Bodoni Moda',Georgia,serif;letter-spacing:-1.3px}.brand svg{width:40px}
+#mode,nav .pill{background:#14223640;height:44px;border-color:#fff5}
+#mode{height:52px;background:#12223f80}#mode svg{width:15px}
+#mode:hover,nav .pill:hover,.tile:hover{background:#fff2}
+#hint{max-width:32vw;text-align:right;line-height:1.75;white-space:normal}
+#clock{font:13px 'Chivo Mono',monospace;color:#ffedbb}
+#card,dialog{max-height:92dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff45 transparent}
+#share{font-size:13px;color:var(--accent);margin:-15px 0 6px}
+#book h3{font:italic 500 28px Georgia;margin:16px 0 10px}
+#book p{margin:8px 0 14px}
+.tile,.entry{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:13px 10px;border-bottom:1px solid #ffffff21;font-size:15px}
+.tile span,.entry span{flex:1}.tile small,.entry small{display:block;color:#ccd5e0;text-transform:none;font:13px/1.4 'Trebuchet MS',sans-serif;letter-spacing:0;margin-top:4px}
+.tile b,.entry b{font:12px 'Chivo Mono',monospace;color:var(--accent)}
+.tile[aria-pressed=true]{background:#ffdd9920;border-radius:10px;color:var(--accent)}
+.tile:disabled{opacity:.55;cursor:default;transform:none}
+.tile svg{width:54px;height:39px;stroke:none}
+#book .primary{margin-top:14px;width:100%}
+#list button{font-size:21px}#list span{margin-right:2px}
+#list small{width:44px;letter-spacing:0}
+#tip{left:7vw;max-width:86vw;text-align:center}
+@media(max-width:900px){#hint{display:none}nav{gap:6px}.brand span{display:none}nav .pill{padding:0 11px;font-size:13px}#mode,#launch,#explore{font-size:13px;padding:0 12px;height:46px}main .tools{gap:7px}#mode{gap:4px}.mix input{display:none}}
+@media(max-width:420px){body{--p:4vw}#list span{width:29px;height:32px}#list button{font-size:18px;gap:6px}dialog{padding:17px}#launch,#explore,#mode{padding:0 10px}#par{font-size:10px}#full{display:none}}
+@media(max-height:550px){#launch,#explore,#mode{height:39px}.brand span{display:none}#middle{top:3vh}#subtitle{font-size:14px}h1{font-size:13vh}main{bottom:24vh}#share{margin:0}}
 </style></head><body>
 <canvas id="world" aria-label="Interactive island landscape. Drag to look around, scroll to fly, or explore with the arrow keys."></canvas><canvas id="weather" aria-hidden="true"></canvas><div id="shade"></div>
-<header><div class="flex brand"><svg viewBox="0 0 48 40"><path d="M6 23a18 18 0 0 1 36 0M2 25q6-6 15-1t16 0q7-4 13-1M5 31q5-5 13-1t15 0q6-3 10-2M12 35q10 6 24 0M12 20a12 12 0 0 1 24 0M18 19a6 6 0 0 1 12 0"/></svg>Drift <em>FM</em></div>
-<nav><button id="stations" class="pill"><svg viewBox="0 0 24 24"><path d="M3 10v4m5-8v12m5-15v18m5-14v10m4-7v4"/></svg>Courses</button><button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></nav></header>
-<main><div aria-live="polite"><div id="freq" class="flex freq mono"></div><h1 id="title">Signal Run</h1><p id="subtitle"></p></div><div class="flex tools"><button id="launch" class="pill"><svg viewBox="0 0 24 24"><path d="M2 9L22 2 15 22 11 13Z M11 13L22 2"/></svg>Start flight</button><button id="explore" class="pill">Free flight <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></div></main>
+<header><div class="flex brand"><svg viewBox="0 0 48 40"><path d="M3 17L44 3 28 36 21 22Z M21 22L44 3 16 20 16 30 21 22M3 32L11 26M12 37L20 31"/></svg><span>Paperwake</span></div>
+<nav><button class="pill" id="hangar">Hangar</button><button class="pill" id="journal">Logbook</button><button id="stations" class="pill">Islands</button><button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></nav></header>
+<main><div aria-live="polite"><div id="freq" class="flex freq mono"></div><h1 id="title">Paperwake</h1><p id="subtitle"></p></div><div class="flex tools"><button id="launch" class="pill"><svg viewBox="0 0 24 24"><path d="M2 9L22 2 15 22 11 13Z M11 13L22 2"/></svg>Start flight</button><button id="mode" class="pill"><span id="modeName">Voyage</span><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><button id="explore"  class="pill">Free flight <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></div></main>
 <div id="hint"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>Drag to look around</div>
-<div id="journey"><div><div id="label" class="mono"></div><div id="place" aria-live="polite"></div><div class="flex tools"><button id="home" class="pill">↖ &nbsp; Menu</button><button class="pill" id="action"></button></div></div><div class="flex tools"><button id="out" class="circle" aria-label="Fly back">−</button><button id="in" class="circle" aria-label="Fly forward">+</button><button id="way" class="pill">Next view &nbsp; →</button></div></div>
+<div id="journey"><div><div id="label" class="mono"></div><div id="place" aria-live="polite"></div><div class="flex tools"><button id="home" class="pill">↖ &nbsp; Menu</button><button class="pill" id="action"></button><button class="circle" id="photo" aria-label="Save postcard" title="Save postcard"><svg viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h5v14H3Z"/><circle cx="12" cy="13" r="4"/></svg></button></div></div><div class="flex tools"><button id="out" class="circle" aria-label="Fly back">−</button><button id="in" class="circle" aria-label="Fly forward">+</button><button id="way" class="pill">Next view &nbsp; →</button></div></div>
 <footer><div class="flex transport"><button id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7Z" fill="currentColor"/></svg></button><button id="play" title="Toggle nature sounds" aria-label="Play island sounds"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3L21 12 6 21Z"/></svg></button><button id="next" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor"/></svg></button></div>
 <div id="dial" aria-label="Station tuner"></div><div class="flex mix"><span id="soundLabel" class="mono">Sound off</span><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button><input aria-label="Volume" type="range" id="vol" value="45"><button id="help" aria-label="Controls and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button></div></footer>
-<dialog id="menu"><div class="flex between"><span id="menuTitle" class="mono">Stations</span><button id="closeMenu" aria-label="Close">✕</button></div><section id="list"></section><div id="guide"><p><strong>Signal Run</strong> · Start a flight and steer with arrows, WASD or drag. Forward flight is automatic. Line up the white dot with the gold ring in the guide. Eight rings earn bronze, ten earn silver and all twelve earn gold.</p><p>Center hits earn 160 points instead of 100. Each consecutive hit adds 20, up to 100 extra. Hold Space or Boost for at least 55% of a leg to double the gate score. Esc pauses. Power all five islands to unlock aurora wings.</p><p><strong>Free flight</strong></p><p>Drag to look around. Scroll or pinch to fly. Choose Explore island for three viewpoints and a special control at each stop. Light the beacon, change the weather, or send the sailboats out to sea.</p><p>Use W A S D to move, Q and E to descend and climb, and the arrow keys to look around. Press R to return, Space to listen, or 1–5 to tune.</p><p>Original soundscapes synthesized in your browser. No recordings or streams. Landscapes are built from triangles, light, and a little noise.</p></div></dialog>
-<div id="hud"><div id="bar"><div><span id="par" class="mono"></span><div id="total"></div><div id="combo"></div></div><button id="pause" class="circle" aria-label="Pause flight"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" style="stroke-width:4"/></svg></button></div>
-<div id="middle"><div class="mono">Rings</div><div id="caught"></div><div id="track"></div><div id="notice"></div></div>
+<dialog id="menu"><div class="flex between"><span id="menuTitle" class="mono">Stations</span><button id="closeMenu" aria-label="Close">✕</button></div><section id="book" hidden></section><section id="list"></section><div id="guide"><p><strong>Paperwake</strong> · Start a flight and steer with arrows, WASD or drag. Forward flight is automatic. Line up the white dot with the gold ring in the guide. Eight rings earn bronze, ten earn silver and all twelve earn gold.</p><p>Center hits earn 160 points instead of 100. Each consecutive hit adds 20, up to 100 extra. Hold Space or Boost for at least 55% of a leg to double the gate score. Esc pauses. Power all five islands to unlock aurora wings.</p><p><strong>Free flight</strong></p><p>Drag to look around. Scroll or pinch to fly. Choose Free flight for three viewpoints and a special control at each stop. Light the beacon, change the weather, or send the sailboats out to sea.</p><p>Use W A S D to move, Q and E to descend and climb, and the arrow keys to look around. Press R to return, Space to listen, or 1–5 to tune.</p><p>The teal dot on the guide replays your highest scoring flight. Choose a mode beside Start flight. The Logbook tracks milestones and flight aids. Your progress stays in this browser.</p><p>Visit all 15 viewpoints for Seafarer wings. Use the camera to download a postcard of your view. R restarts a race.</p><p>Original soundscapes synthesized in your browser. No recordings or streams. Landscapes are built from triangles, light, and a little noise.</p></div></dialog>
+<div id="hud"><div id="bar"><div><span id="par" class="mono"></span><div id="total"></div><div id="clock"></div><div id="combo"></div></div><button id="pause" class="circle" aria-label="Pause flight"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" style="stroke-width:4"/></svg></button></div>
+<div id="middle"><div id="counter" class="mono">Rings</div><div id="caught"></div><div id="track"></div><div id="notice"></div></div>
 <div id="message"></div><div id="countdown"></div><div id="tip"></div><button id="boost" class="pill">BOOST ×2</button>
-<div id="overlay" hidden><div id="card"><small id="ribbon"></small><h2 id="result"></h2><div id="stats"></div><p id="summary"></p><button id="advance" class="primary pill"></button><div class="flex"><button id="again" class="pill"></button><button id="quit" class="pill">Menu</button></div></div></div></div>
+<div id="overlay" hidden><div id="card"><small id="ribbon"></small><h2 id="result"></h2><div id="stats"></div><p id="summary"></p><button hidden id="share">Copy flight card</button><button id="advance" class="primary pill"></button><div class="flex"><button id="again" class="pill"></button><button id="quit" class="pill">Menu</button></div></div></div></div>
 <div id="error">The 3D scene needs WebGL. Try a browser with hardware acceleration enabled.</div>
 <script>
 'use strict'
@@ -497,7 +522,7 @@ function adjust(){
 }
 $('vol').oninput=adjust
 $('mute').onclick=()=>{let v=+$('vol').value;if(v)oldVol=v;$('vol').value=v?0:oldVol;adjust()}
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const reduced={get matches(){return pilot.still||motion.matches}},motion=matchMedia('(prefers-reduced-motion: reduce)')
 // Painter's algorithm for devices where WebGL is disabled.
 function paint(eye,f,r,u,light){
  const w=paper.canvas.width,h=paper.canvas.height,k=h*lens*.5
@@ -579,6 +604,7 @@ let target,cam,keys=new Set(),pointers=new Map(),last=0,elapsed=0,changed=true
 function tour(){
  document.body.classList.add('tour')
  $('label').textContent=stations[index][1]+'  /  '+(view<0?'Free flight':'0'+(view+1)+' of 03')
+ if(view>=0)$('label').textContent+=' · '+pilot.stamps.length+'/15 visited'
  $('place').textContent=view<0?'Open skies':stations[index][4+view]
 }
 function free(){if(view!==-1||!document.body.classList.contains('tour')){view=-1;tour()}changed=true}
@@ -589,7 +615,10 @@ function visit(i){
  if(index===3&&i===1)target=[-1,2.5,13,.12,.12]
  if(index===3&&i===0)target=[-6,5.5,17,.64,-.09]
  if(aspect<.9&&i===0&&index!==3)target=[8,height,16,-.41,-.05]
- changed=true;tour()
+ changed=true
+ const stamp=index*3+view
+ if(!pilot.stamps.includes(stamp)){pilot.stamps.push(stamp);save()}
+ tour()
 }
 function home(snap=false){
  view=-1;target=homeCam();if(snap)cam=target.slice()
@@ -624,7 +653,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{pointe
 canvas.onpointermove=e=>{
  if(run){
  if(drag?.id===e.pointerId){
- const scale=9/min(innerWidth,innerHeight)
+ const scale=pilot.sensitivity/min(innerWidth,innerHeight)
  drag.x=clamp(drag.x+(e.clientX-drag.u)*scale,-3,3);drag.y=clamp(drag.y-(e.clientY-drag.v)*scale,-2.85,2.85)
  drag.u=e.clientX;drag.v=e.clientY
  }return}
@@ -644,6 +673,7 @@ function actionLabel(){
 }
 $('action').onclick=()=>{active=!active;actionLabel();changed=true}
 function tune(i){
+ if(mode==='Daily'&&(i+5)%5!==dailyIsland())mode='Voyage'
  index=(i+5)%5;let [f,name,desc,p]=stations[index]
  colors=p.split(' ').map(rgb);document.body.style.setProperty('--accent',['#ffdfa3','#baffdc','#ffd093','#e7ddff','#9cffe2'][index])
  courseMenu()
@@ -659,7 +689,7 @@ stations.forEach(([f,name,,p],i)=>{
  m.onclick=()=>{$('menu').close();tune(i)};$('list').append(m)
 })
 $('prev').onclick=()=>tune(index-1);$('next').onclick=()=>tune(index+1)
-function panel(help){$('list').hidden=help;$('guide').hidden=!help;$('menuTitle').textContent=help?'How to fly':'Courses';keys.clear();$('menu').showModal()}
+function panel(help){$('book').hidden=true;$('list').hidden=help;$('guide').hidden=!help;$('menuTitle').textContent=help?'How to fly':'Courses';keys.clear();$('menu').showModal()}
 $('stations').onclick=()=>panel(false);$('help').onclick=()=>panel(true);$('closeMenu').onclick=()=>$('menu').close()
 if(gl)canvas.addEventListener('webglcontextrestored',()=>location.reload())
 if(!document.fullscreenEnabled)$('full').style.display='none'
@@ -668,6 +698,7 @@ window.onkeydown=e=>{
  if($('menu').open||e.ctrlKey||e.altKey||e.metaKey||e.target===$('vol'))return
  const k=e.key.toLowerCase()
  if(run){
+ if(k==='r'&&!e.repeat){glideStart();return}
  if(k==='escape'||k==='p'){e.preventDefault();if(!e.repeat){if(run.state==='paused')$('advance').click();else pauseRun()}return}
  if(run.state==='flying'){keys.add(k);if(k===' '||k.startsWith('arrow'))e.preventDefault()}
  return
@@ -682,7 +713,7 @@ window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>{keys.clear
 window.onresize=()=>{resize();if(!document.body.classList.contains('tour'))home(true);changed=true}
 function frame(ms){
  requestAnimationFrame(frame)
- if(ms-last<(gl?30:90)&&!changed)return
+ if(ms-last<(gl?(run?15:30):70)&&!changed)return
  const dt=min(.16,(ms-last)/1000);last=ms
  if(run){
  if(run.state==='paused'||run.state==='done'){if(!changed)return}
@@ -701,10 +732,10 @@ function frame(ms){
  let pose=cam.slice()
  if(view>=0&&!still){pose[1]+=sin(elapsed*.54)*.12;pose[0]+=sin(elapsed*.28)*.34}
  if(!document.body.classList.contains('tour')&&!still){pose[1]+=sin(elapsed*.47)*.15;pose[3]+=sin(elapsed*.17)*.017}
- if(run)pose=raceCamera()
- animate(elapsed);draw(elapsed,pose);effects(elapsed,pose);if(run)radar();changed=false
+ if(run){pose=raceCamera();$('clock').textContent=(run.lapTime??run.time).toFixed(1)+'s'+(run.charged>=.55?'  ×2':'')}
+ animate(elapsed);draw(elapsed,pose);effects(elapsed,pose);if(run){slipstream();radar()};changed=false
 }
-// Signal Run. The track is a cylindrical coordinate system centered on the landmark.
+// Paperwake. The track is a cylindrical coordinate system centered on the landmark.
 const order=[2,0,1,3,4], prizes=['The mill turns faster','The clouds part','The beacon shines','The fleet sets sail','The aurora wakes']
 const layouts=[
  [[0,0],[1,1],[2,2],[.5,1],[-1,0],[-2,-1],[-1,1],[0,2],[2,.5],[1,-1],[-1,-1.5],[0,0]],
@@ -721,37 +752,175 @@ const completed=()=>order.filter(id=>records[id]?.hits>=8).length
 const reward=()=>completed()===5
 let run=null,drag=null,boostHeld=false
 const gap=TAU/12, radius=18
+const utc=()=>new Date().toISOString().slice(0,10)
+let day=utc(),mode='Voyage'
+const dailySeed=()=>Number(day.replaceAll('-',''))
+const dailyIsland=()=>order[Math.floor(Date.parse(day)/86400000)%5]
+const modes={
+ Voyage:['Power five islands. Eight rings earn bronze, ten silver, twelve gold.','Fly through eight rings.'],
+ Daily:['One shared route each UTC day. Retry as often as you like.','Today’s route · Aim for twelve perfect centers.'],
+ Gale:['Mirrored routes with smaller, drifting rings. Earn a second set of medals.','Follow the moving rings. Eight earns bronze.'],
+ Endless:['Three lives. New routes and stronger winds each lap. A flawless lap restores a life.','Three lives. A perfect lap restores one.']
+}
+let pilot={stamps:[],flights:0,rings:0,centers:0,chain:0,doubles:0,days:0,streak:0,skin:-1,guide:true,echo:true,sensitivity:9,still:false,bests:{}}
+try{Object.assign(pilot,JSON.parse(localStorage.getItem('paperwake-1')))}catch{}
+function save(){
+ try{localStorage.setItem('paperwake-1',JSON.stringify(pilot));localStorage.setItem('signal-run-v1',JSON.stringify(records));return true}catch{return false}
+}
+function historyKey(){return mode==='Daily'?day:mode+index}
+function historyFor(){return mode==='Voyage'?records[index]:pilot.bests[historyKey()]}
+function route(round){
+ if(mode==='Voyage'||mode==='Gale')return layouts[index]
+ const rand=random(mode==='Daily'?Math.imul(dailySeed(),31789):1373+index*767+round*397)
+ let x=0,y=0
+ return Array.from({length:12},(_,i)=>{
+ const a=rand()*TAU,d=1.45+rand()*.94
+ x=clamp(x+cos(a)*d,-2.25,2.25);y=clamp(y+sin(a)*d,-2.2,2.2)
+ if(i&&abs(x)+abs(y)>3.6){x*=.67;y*=.67}
+ return [x,y]
+ })
+}
+const golds=()=>order.filter(i=>records[i]?.hits===12).length
+const skins=[
+ ['Postcard','ff6640','fff9dc','213952','ffe4ae','Original wings',()=>true],
+ ['Kingfisher','ffae35','72dcff','152759','29a6c7','First landing',()=>pilot.flights>0],
+ ['Wild rose','eb3866','fff2e8','711845','ffa1bb','Six rings in a row',()=>pilot.chain>=6],
+ ['Sunspot','ffe953','ff9749','7e2535','ff593b','25 boosted hits',()=>pilot.doubles>=25],
+ ['Moonstone','a488ff','eee7ff','42306b','aba9f9','Finish a daily flight',()=>pilot.days>0],
+ ['Aurora','65ffe2','dffffb','244582','70bffc','Power all five islands',reward],
+ ['Monarch','ffcb38','262947','ffa036','545373','Gold on every Voyage island',()=>golds()===5],
+ ['Stormbird','fff9b3','7259d8','201736','433c8d','Eight hits in Gale',()=>order.some(i=>pilot.bests['Gale'+i]?.hits>=8)],
+ ['Jade','9eff96','1ccda1','092e42','129978','24 hits in one Endless flight',()=>order.some(i=>pilot.bests['Endless'+i]?.hits>=24)],
+ ['Seafarer','ff9972','83ffee','115076','3599bd','Visit all 15 viewpoints',()=>pilot.stamps.length===15],
+ ['Porcelain','f3cc76','ffffff','133ea4','afc8ff','100 perfect centers',()=>pilot.centers>=100]
+]
+function livery(){return skins[pilot.skin]||skins[reward()?5:0]}
+function book(title){
+ keys.clear();$('list').hidden=$('guide').hidden=true
+ $('book').hidden=false;$('book').innerHTML='';$('menuTitle').textContent=title
+ if(!$('menu').open)$('menu').showModal()
+ $('menu').scrollTop=0
+}
+function row(name,desc,value,fn,selected=false,icon=''){
+ const el=document.createElement(fn?'button':'div')
+ el.className=fn?'tile':'entry'
+ el.innerHTML=icon+'<span>'+name+'<small>'+desc+'</small></span><b>'+value+'</b>'
+ if(fn){el.onclick=fn;el.setAttribute('aria-pressed',String(selected))}
+ $('book').append(el)
+ return el
+}
+function heading(name){const el=document.createElement('h3');el.textContent=name;$('book').append(el)}
+$('mode').onclick=()=>{
+ day=utc();book('Choose a flight')
+ for(const [name,[desc]] of Object.entries(modes)){
+ row(name,desc,name===mode?'Selected':'→',()=>{
+ mode=name;$('menu').close();tune(mode==='Daily'?dailyIsland():index)
+ },name===mode)
+ }
+ row('Daily · '+day,stations[dailyIsland()][1]+' · Resets at midnight UTC',!pilot.bests[day]?'Unflown':pilot.bests[day].score+' pts')
+}
+$('hangar').onclick=()=>{
+ book('Hangar · '+skins.filter(s=>s[6]()).length+' / '+skins.length)
+ skins.forEach(([name,a,b,c,d,task,unlocked],i)=>{
+ const icon='<svg viewBox="0 0 60 40"><path fill="#'+b+'" d="M1 28L57 3 35 36 25 23Z"/><path fill="#'+d+'" d="M57 3L25 23 35 36Z"/><path fill="#'+c+'" d="M57 3L25 23 21 33 29 28Z"/><path fill="#'+a+'" d="M1 28L14 22 17 25ZM35 36L39 30 32 32Z"/></svg>'
+ row(name,task,!unlocked()?'Locked':livery()===skins[i]?'Equipped':'Equip',()=>{
+ if(!unlocked())return
+ pilot.skin=i;save();changed=true;$('menu').close()
+ },livery()===skins[i],icon).disabled=!unlocked()
+ })
+}
+$('journal').onclick=()=>{
+ book('Pilot logbook')
+ heading(pilot.flights+' flights · '+pilot.rings+' rings')
+ row('Perfect centers',pilot.doubles+' boosted hits',pilot.centers)
+ row('Longest chain','Consecutive rings in one flight',pilot.chain)
+ row('Daily streak',pilot.days+' daily routes completed',Date.parse(utc())-Date.parse(pilot.lastDay)>86400000?0:pilot.streak)
+ heading('Island records')
+ for(const id of order){
+ const b=records[id],g=pilot.bests['Gale'+id],e=pilot.bests['Endless'+id]
+ row(stations[id][1],(b?.score||0)+' pts · Gale '+(g?.score||0)+' · Endless '+(e?.hits||0)+' rings',medal(b?.hits)||'Fly',()=>{mode='Voyage';$('menu').close();tune(id)})
+ }
+ heading('Passport · '+pilot.stamps.length+'/15')
+ for(const id of order){
+ const missing=[0,1,2].filter(i=>!pilot.stamps.includes(id*3+i))
+ row(stations[id][1],missing.length?'Next stop · '+stations[id][4+missing[0]]:'All viewpoints visited',3-missing.length+'/3 →',()=>{$('menu').close();tune(id);visit(missing[0]??0)})
+ }
+ heading('Flight settings')
+ for(const [k,label,desc] of [['guide','Aiming guide','Show the flight radar'],['echo','Personal ghost','Teal marker on radar for your best score'],['still','Reduced motion','Quiet scenery and fewer effects'],['sensitivity','Drag sensitivity','Touch and mouse steering']]){
+ const val=()=>k==='sensitivity'?({6:'Low',9:'Medium',12:'High'})[pilot[k]]:pilot[k]?'On':'Off'
+ const el=row(label,desc,val(),()=>{
+ pilot[k]=k==='sensitivity'?pilot[k]%12+3:!pilot[k];save();changed=true;el.lastElementChild.textContent=val()
+ })
+ }
+}
+$('photo').onclick=()=>{
+ const w=canvas.width,h=canvas.height,b=Math.ceil(min(w,h)*.035)
+ const sheet=document.createElement('canvas')
+ sheet.width=w+2*b;sheet.height=h+5*b
+ const c=sheet.getContext('2d')
+ draw(elapsed,cam);effects(elapsed,cam)
+ c.fillStyle='#fff5df';c.fillRect(0,0,sheet.width,sheet.height)
+ c.drawImage(canvas,b,b);c.drawImage($('weather'),b,b,w,h)
+ c.fillStyle='#17293c';c.font='italic '+b*1.25+'px Georgia'
+ c.fillText(stations[index][1],b,h+3.45*b)
+ c.textAlign='right';c.font=b*.59+'px monospace'
+ c.fillText('PAPERWAKE  /  '+utc(),w+b,h+3.4*b)
+ const file=document.createElement('a')
+ file.href=sheet.toDataURL('image/png');file.download='Paperwake-'+stations[index][1]+'.png';file.click()
+ changed=true
+}
+function slipstream(){
+ if(!run.boost||reduced.matches||run.state!=='flying')return
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.34;ctx.strokeStyle='#fff7c7';ctx.lineWidth=1.4
+ const w=innerWidth,h=innerHeight
+ for(let i=0;i<26;i++){
+ const a=i*2.4,z=.39+.36*((run.time*1.44+i*.371)%1)
+ ctx.beginPath();ctx.moveTo(w*(.5+cos(a)*z),h*(.5+sin(a)*z));ctx.lineTo(w*(.5+cos(a)*(z+.06)),h*(.5+sin(a)*(z+.06)));ctx.stroke()
+ }
+ ctx.restore()
+}
+
 function courseMenu(){
- const best=records[index]
+ const best=historyFor()
  $('freq').textContent='Course 0'+(level()+1)+' / 05   ·   '+stations[index][1]
  $('subtitle').textContent='Fly through 8 of 12 rings to '+['spin the mill','clear the rain','light the beacon','launch the boats','wake the aurora'][index]+'.'
  $('hint').textContent=(best?'Best '+best.score.toLocaleString()+'  ·  '+(medal(best.hits)||best.hits+'/12 rings')+'    /    ':'')+completed()+' of 5 islands powered'
- if(reward())$('hint').textContent+='  ·  Aurora wings'
+ $('modeName').textContent=mode
+ if(mode!=='Voyage'){
+ $('subtitle').textContent=modes[mode][1]
+ $('hint').textContent=(mode==='Daily'?day+'  ·  ':'')+(best?'Best '+best.score.toLocaleString()+' pts · '+best.hits+' rings':'Set your first record')
+ }
  Array.from($('list').children).forEach((b,id)=>{b.lastElementChild.textContent=medal(records[id]?.hits)||''})
 }
 function point(a,x,y,z=0){
  return [1+sin(a)*(radius+x)+cos(a)*z,6.4+y,cos(a)*(radius+x)-sin(a)*z]
 }
 function gateAt(i){
- const [x,y]=layouts[index][i]
- return {a:(i+1)*gap,x,y,r:1.53-level()*.105}
+ let [x,y]=run.route[i],r=1.53-level()*.105
+ if(mode==='Gale'){x=-x+.5*sin(run.time*1.8+i);y+=.38*cos(run.time*1.6+i);r*=.86}
+ if(mode==='Endless')r=max(.92,1.43-run.round*.08)
+ if(mode==='Daily')r=1.22
+ return {a:(i+1)*gap,x,y,r}
 }
 function glideStart(){
  if($('menu').open)$('menu').close()
+ if(mode==='Daily'&&day!==utc()){day=utc();tune(dailyIsland())}
  keys.clear();pointers.clear();drag=null;boostHeld=false
  home(true);active=false;magic=0;actionLabel()
- run={state:'flying',time:0,ready:2.4,a:0,x:0,y:0,vx:0,vy:0,n:0,hits:0,streak:0,perfect:0,score:0,charged:0,flash:0,sparks:[],trail:[],marks:[],boost:false}
+ run={route:route(0),round:0,lives:3,samples:[],ghost:historyFor()?.ghost,chain:0,doubles:0,state:'flying',time:0,ready:2.4,a:0,x:0,y:0,vx:0,vy:0,n:0,hits:0,streak:0,perfect:0,score:0,charged:0,flash:0,sparks:[],trail:[],marks:[],boost:false}
  document.body.classList.add('racing')
  $('overlay').hidden=true;$('pause').hidden=false
- $('par').textContent=stations[index][1]
+ $('share').hidden=true;$('par').textContent=stations[index][1]
+ $('counter').textContent=mode==='Endless'?'Lives':mode+' · Rings'
  $('track').innerHTML='<span></span>'.repeat(12)
  $('tip').textContent=innerWidth<761?'Drag to steer  ·  Hold boost for double points':'Arrows / WASD or drag to steer   ·   Hold Space to boost'
+ if(mode!=='Voyage')$('tip').textContent=modes[mode][1]
  $('tip').hidden=false;$('message').textContent='';$('notice').textContent=''
  document.activeElement?.blur();build();refresh();changed=true
 }
 function refresh(){
  $('total').textContent=run.score.toLocaleString()
- $('caught').textContent=run.hits+' / 12'
+ $('caught').textContent=mode==='Endless'?'♥ '.repeat(run.lives)+' · Lap '+(run.round+1):run.hits+' / 12'
  $('combo').textContent=run.streak>1?run.streak+' in a row':''
  $('track').childNodes.forEach((el,i)=>el.className=run.marks[i]||(i===run.n?'next':''))
 }
@@ -770,20 +939,31 @@ function leave(){
  tune(index);changed=true
 }
 function finish(){
- const r=run,old=records[index]||{score:0,hits:0}
+ const r=run,old=historyFor()||{score:0,hits:0},before=skins.filter(s=>!s[6]())
  r.state='done';changed=true;keys.clear();boostHeld=false;drag=null
- records[index]={score:max(r.score,old.score),hits:max(r.hits,old.hits)}
- try{localStorage.setItem('signal-run-v1',JSON.stringify(records))}catch{}
- const won=r.hits>=8
+ const best={score:max(r.score,old.score),hits:max(r.hits,old.hits),ghost:r.score>old.score?r.samples:old.ghost}
+ if(mode==='Voyage')records[index]=best
+ else pilot.bests[historyKey()]=best
+ pilot.flights++;pilot.rings+=r.hits;pilot.doubles+=r.doubles;pilot.centers+=r.perfect;pilot.chain=max(pilot.chain,r.chain)
+ if(mode==='Daily'&&pilot.lastDay!==day){
+ if(pilot.lastDay&&pilot.bests[pilot.lastDay])delete pilot.bests[pilot.lastDay].ghost
+ pilot.days++;pilot.streak=Date.parse(day)-Date.parse(pilot.lastDay)===86400000?pilot.streak+1:1;pilot.lastDay=day
+ }
+ const saved=save(),won=r.hits>=8,endless=mode==='Endless'
  $('overlay').hidden=false;$('pause').hidden=true
- $('result').textContent=won?medal(r.hits)+' flight':'Signal lost'
- $('ribbon').textContent=stations[index][1]+'  /  '+(r.score>old.score?'New best':'Best '+old.score)
- $('stats').textContent=r.score.toLocaleString()+' pts   ·   '+r.hits+'/12 rings   ·   '+r.perfect+' perfect'
- $('summary').textContent=won?prizes[index]+'. '+(reward()?'All five islands powered. Aurora wings unlocked!':completed()+' of 5 islands powered. '+(r.hits<12?'Catch all 12 for gold.':'Flawless route!')):'You needed '+(8-r.hits)+' more. Follow the gold ring and use the small aiming guide below your glider.'
- $('advance').hidden=!won
+ $('result').textContent=endless?r.hits+' rings':won?medal(r.hits)+' flight':'Almost there'
+ $('ribbon').textContent=mode+' · '+stations[index][1]+' / '+(r.score>old.score?'New best':'Best '+old.score)
+ $('stats').textContent=r.score.toLocaleString()+' pts · '+r.lapTime.toFixed(1)+'s · '+r.hits+(endless?'':'/12')+' rings'
+ const unlock=before.filter(s=>s[6]()).map(s=>s[0])
+ $('summary').textContent=r.perfect+' perfect · '+r.doubles+' boosted · '+r.chain+' best chain. '+(endless?'Lap '+(r.round+1)+' reached.':won?prizes[index]+'. '+(mode==='Voyage'?completed()+' of 5 powered.':''):'Catch '+(8-r.hits)+' more for bronze.')+(unlock.length?' New wings · '+unlock.join(', '):'')+(!saved?' Storage unavailable. Progress lasts this session.':'')
+ $('advance').hidden=!won||mode==='Daily'||endless
  $('advance').textContent='Fly '+stations[order[(level()+1)%5]][1]+' →'
  $('again').textContent='Try again'
+ const card='Paperwake · '+mode+' '+(mode==='Daily'?day+' ':'')+stations[index][1]+'\n'+r.marks.map(m=>({hit:'🟩',perfect:'🟨',miss:'⬛'})[m]).join('')+'\n'+$('stats').textContent+'\nhttps://drift-fm-ten.vercel.app/'
+ $('share').hidden=false;$('share').textContent='Copy flight card'
+ $('share').onclick=async()=>{try{await navigator.clipboard.writeText(card);$('share').textContent='Copied!'}catch{window.prompt('Copy flight card',card)}}
 }
+
 $('launch').onclick=glideStart;$('pause').onclick=pauseRun;$('again').onclick=glideStart;$('quit').onclick=leave
 $('advance').onclick=()=>{
  if(run.state==='paused'){
@@ -798,7 +978,7 @@ function pass(g){
  const doubled=r.charged>=.55
  let points=0
  if(hit){
- r.streak++;r.hits++;if(perfect)r.perfect++
+ r.marksThisLap=(r.marksThisLap||0)+1;r.streak++;r.chain=max(r.chain,r.streak);if(doubled)r.doubles++;r.hits++;if(perfect)r.perfect++
  points=((perfect?160:100)+min(5,r.streak-1)*20)*(doubled?2:1)
  r.score+=points
  if(r.hits===8){active=true;actionLabel();$('notice').textContent=prizes[index]}
@@ -806,13 +986,17 @@ function pass(g){
  const a=k*TAU/25
  r.sparks.push([g.a,g.x+sin(a)*g.r,g.y+cos(a)*g.r,sin(a)*2,cos(a)*2,r.time])
  }
- }else r.streak=0
+ }else{r.streak=0;if(mode==='Endless')r.lives--}
  r.marks.push(hit?perfect?'perfect':'hit':'miss')
  r.n++;r.flash=.79;r.charged=0
  $('message').textContent=hit?(perfect?'Perfect  ':'')+(doubled?'×2  ':'')+'+'+points:'Miss'
  $('message').style.color=hit?'#fff8bc':'#ffb6a7'
  refresh()
- if(r.n===12){r.state='coast';r.coast=2.25}
+ if(mode==='Endless'&&r.lives&&r.n===12){
+ r.round++;r.route=route(r.round);r.n=0;r.a-=TAU;r.marks=[]
+ if(r.marksThisLap===12)r.lives=min(3,r.lives+1)
+ r.marksThisLap=0;$('notice').textContent='Lap '+(r.round+1)+' · Wind rising';refresh()
+ }else if(r.n===12||!r.lives){r.lapTime=r.time;r.state='coast';r.coast=2.25}
 }
 function updateRace(dt){
  const r=run
@@ -829,8 +1013,10 @@ function updateRace(dt){
  const v=4.1+level()*.35
  r.vx+=(dx*v-r.vx)*(1-Math.exp(-dt*14));r.vy+=(dy*v-r.vy)*(1-Math.exp(-dt*14))
  r.x=clamp(r.x+dt*r.vx,-3,3);r.y=clamp(r.y+dt*r.vy,-2.85,2.85)
- const speed=(4.25+level()*.55+r.n*.067)*(r.boost?1.52:1)
- if(r.state==='flying')r.a+=dt*speed/radius;r.time+=dt;r.flash=max(0,r.flash-dt)
+ const speed=(4.25+level()*.55+r.n*.067+min(7,r.round*.62)+(mode==='Gale'?.46:0))*(r.boost?1.52:1)
+ if(r.state==='flying'){r.a+=dt*speed/radius;r.time+=dt}
+ r.flash=max(0,r.flash-dt)
+ if(mode!=='Endless'&&r.state==='flying'&&r.samples.length<=Math.floor(r.time*12))r.samples.push([Math.round(r.x*100),Math.round(r.y*100)])
  if(r.boost)r.charged+=dt*speed/(radius*gap)
  if(r.state==='flying'&&r.a>=(r.n+1)*gap)pass(gateAt(r.n))
  if(r.state==='coast'&&(r.coast-=dt)<=0)finish()
@@ -843,8 +1029,8 @@ function updateRace(dt){
 function raceCamera(){
  const r=run,portrait=aspect<.85
  if(r.state==='coast'||r.state==='done'){
- const start=[...point(TAU,r.x*(portrait?.99:.62)-.45,r.y*.68+2.4,-(portrait?9.4:7.2)),PI/2+.055,-.172]
- const end=homeCam(),f=clamp((2.25-r.coast)/1.65,0,1)
+ const start=[...point(r.a,r.x*(portrait?.99:.62)-.45,r.y*.68+2.4,-(portrait?9.4:7.2)),PI/2-r.a+.055+TAU,-.172]
+ const end=homeCam();start[3]+=Math.round((end[3]-start[3])/TAU)*TAU;const f=clamp((2.25-r.coast)/1.65,0,1)
  return mix(start,end,reduced.matches?1:f*f*(3-2*f))
  }
  const back=portrait?9.4:7.2
@@ -852,11 +1038,11 @@ function raceCamera(){
  return [...pos,PI/2-r.a+.055,-.172]
 }
 function airframe(at,bank,tilt,scale){
- const paint=reward()?rgb('65ffe2'):rgb('ff6640'),ivory=rgb('fff9dc'),blue=rgb('213952')
+ const [paint,ivory,blue,shade]=livery().slice(1,5).map(rgb)
  function p(x,y,z){return at((x*cos(bank)+y*sin(bank))*scale,(y*cos(bank)-x*sin(bank)+tilt*z)*scale,z*scale)}
  for(let k of [-1,1]){
  const nose=p(0,.06,1.38),tip=p(k*1.52,.23,-.6),tail=p(k*.17,.06,-.42),base=p(0,-.22,-.61)
- tri(nose,tip,tail,k>0?ivory:rgb('ffe4ae'),false)
+ tri(nose,tip,tail,k>0?ivory:shade,false)
  tri(nose,tail,base,blue,false)
  tri(tip,p(k*1.24,.206,-.24),p(k*1.16,.187,-.56),paint,false)
  tri(p(k*.19,.07,-.41),p(k*.46,.114,-.451),p(k*.22,.105,.5),paint,false)
@@ -873,6 +1059,7 @@ function raceObjects(t){
  return
  }
  const r=run
+ if(r.state==='done'||r.state==='coast')return
  for(let i=r.n;i<min(r.n+4,12);i++){
  const g=gateAt(i),first=i===r.n
  const pt=(a,d)=>point(g.a,g.x+sin(a)*d,g.y+cos(a)*d)
@@ -897,23 +1084,26 @@ function raceObjects(t){
  const life=r.time-start,p=point(a,x+dx*life,y+dy*life-life*life,life*4)
  cone(...p,.09-life*.115,0,.19-life*.25,[1,.91,.35],4)
  }
+ const trailColor=rgb(livery()[1])
  for(let k of [-1,1]){
  let prev
  for(const [a,x,y,v,time] of r.trail){
  const size=(r.boost?.13:.054)*max(0,1-(r.time-time)/.62)
  const bank=v*.085,p=point(a,x+.84*(k*1.52*cos(bank)+.23*sin(bank)),y+.84*(.23*cos(bank)-k*1.52*sin(bank)),-.504)
- if(prev&&size>.001)rod(prev,p,size,r.boost?[1,.72,.22]:[.91,1,1],3)
+ if(prev&&size>.001)rod(prev,p,size,r.boost?trailColor:[.91,1,1],3)
  prev=p
  }}
  airframe((x,y,z)=>point(r.a,r.x+x,r.y+y,z),r.vx*.085,r.vy*.05,.84)
 }
 function radar(){
- if(run.n===12)return
+ if(run.state==='coast'||run.state==='done'||!pilot.guide)return
  const g=gateAt(run.n),w=innerWidth,h=innerHeight,s=min(12,w/38,h/55),cx=w/2,cy=h-s*4.6
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.translate(cx,cy);ctx.scale(s,s)
  ctx.beginPath();ctx.roundRect(-4,-3.8,8,7.6,1);ctx.fillStyle='#0916299c';ctx.fill()
  ctx.strokeStyle='#ffffff42';ctx.lineWidth=.08;ctx.stroke()
  ctx.beginPath();ctx.arc(g.x,-g.y,g.r,0,TAU);ctx.strokeStyle='#ffca58';ctx.lineWidth=.22;ctx.stroke()
+ const echo=pilot.echo&&run.ghost?.[Math.floor(run.time*12)]
+ if(echo){ctx.beginPath();ctx.arc(echo[0]/100,-echo[1]/100,.42,0,TAU);ctx.strokeStyle='#61ffda';ctx.stroke()}
  ctx.beginPath();ctx.arc(run.x,-run.y,.36,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.restore()
 }
 
