@@ -1,42 +1,44 @@
-# Drift FM · Sound Islands
+# Signal Run · Drift FM
 
-[**Explore the islands**](https://drift-fm-ten.vercel.app/)
+[**Play Signal Run**](https://drift-fm-ten.vercel.app/)
 
-Five little worlds on a radio dial. Follow the jetty to a lighthouse at sunset, glide between hot air balloons, or watch the northern lights from a mountain shrine. Press **Play** whenever you want the soundscape to start. You can explore in silence, too.
+Fly a paper glider through twelve rings in one lap. Hit eight to bring the island to life. Power all five islands to unlock the aurora wings.
 
-[![Afterglow, a striped lighthouse on a pine-covered island with the sunset reflected in the water](preview.png)](https://drift-fm-ten.vercel.app/)
+## How to play
 
-## On the dial
+Choose a course and select **Start flight**. The glider moves forward automatically. Steer the white dot into the gold ring on the aiming guide. You can drag anywhere on the open sky, including on a phone.
 
-| MHz | Station | Listen for | Try this |
-| --- | --- | --- | --- |
-| 88.4 | Daybreak | Birds and a meadow breeze | Catch the wind to speed up the mill and lift the balloons |
-| 92.6 | Evergreen | Rain falling through pines | Clear the rain over the cedar lodge |
-| 96.8 | Afterglow | Swells breaking on the coast | Light the rotating beacon |
-| 101.0 | Blue Hour | Crickets and lapping water | Send the sailboats out across the inlet |
-| 105.2 | Orbit | High winds and ice chimes | Wake the aurora above the sky gate |
-
-## Fly around
-
-Choose **Explore island** and then **Next view** to visit three viewpoints at each frequency. Drag to turn, scroll or pinch to move, and use the plus and minus buttons to fly on touchscreens. Select **Radio** to reset the camera.
-
-| Key | Action |
+| Control | In a race |
 | --- | --- |
-| W A S D | Fly forward, left, back, or right |
-| Q / E | Descend or climb |
-| Arrow keys | Look around |
-| 1–5 | Change stations |
-| R | Return to the radio |
-| Space | Toggle playback when the page has focus |
+| WASD, arrow keys, or drag | Move left, right, up, and down |
+| Hold Space or Boost | Accelerate and charge a double score |
+| Esc or P | Pause or resume |
+
+Each ring is worth 100 points. Fly through the inner 40% of its radius for 160. Consecutive hits add 20 points per ring up to a 100-point bonus. A miss resets your streak. Boost for at least 55% of the distance to a ring to double its entire score. A perfect boosted lap earns 5,640 points.
+
+Eight hits win bronze, ten win silver, and twelve win gold. Your highest score and best medal on each course are saved separately in this browser.
+
+## The five courses
+
+| Course | Landmark reward | Optional ambience |
+| --- | --- | --- |
+| 01 · Afterglow | Light the lighthouse beacon | Coastal surf |
+| 02 · Daybreak | Spin the windmill and lift the balloons | Dawn chorus |
+| 03 · Evergreen | Clear the rain at the lodge | Rain on pines |
+| 04 · Blue Hour | Send the sailboats out to sea | Crickets and water |
+| 05 · Orbit | Wake the northern lights | Mountain wind and chimes |
+
+## Free flight
+
+For a slower trip, select **Free flight**. Visit three viewpoints per island or explore with WASD, Q/E to change altitude, and the arrow keys to look around. Drag, scroll, or pinch on the scene to navigate. R returns to the menu. The radio dial and 1–5 keys tune the original five frequencies. The player starts silent. Use the play button to turn on the nature loops before a flight.
+
+[![The original Afterglow island in Drift FM](preview.png)](https://drift-fm-ten.vercel.app/)
 
 ## Run locally
 
-Open [index.html](index.html) in a modern browser. There is no build step. The scene and sound work offline. Bodoni Moda and Chivo Mono load from Google Fonts when available, with system fonts as a fallback.
+Open [index.html](index.html) in a modern browser. No build or server is required. The models and sounds work offline. Bodoni Moda and Chivo Mono load from Google Fonts when available.
 
-## Inside the player
-
-- **Scene** · A small WebGL renderer builds the islands, trees, buildings, birds, and boats from triangles. A mirrored camera pass supplies the water reflections. A second canvas draws rain, floating lights, and lantern glow.
-- **Sound** · Each station synthesizes a 32-second stereo buffer from filtered noise and oscillator envelopes. A two-second overlap blends the noise across the seam. Bird calls, droplets, crickets, and chimes wrap across the boundary. Web Audio loops the buffer and fades between stations. There are no recorded tracks, samples, or streaming services.
-- **Accessibility** · The page starts silent and respects reduced motion. A Canvas 2D fallback projects the same 3D models on devices without WebGL, with simpler water and sky effects.
-- **Customization** · Edit `stations` for the palette and labels, `build` for placement, `visit` for guided views, and `score` for the sound synthesis.
+- The game runs in vanilla JavaScript, using substeps for flight and scoring. Each course has its own ring layout, speed, and target size.
+- WebGL draws procedural low-poly scenery and a mirrored water pass. A Canvas 2D fallback projects the models if WebGL is unavailable.
+- Web Audio synthesizes five looping stereo soundscapes. No recorded tracks or streaming services are required.
 

@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Drift FM · Sound islands</title>
-<meta name="description" content="Fly through five tiny worlds of sound. Listen to an endless dawn chorus, rain, surf, a quiet lake and mountain wind.">
+<title>Signal Run · Drift FM</title>
+<meta name="description" content="Pilot a paper glider through 60 rings on five island courses. Chase perfect streaks and power up every island.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Chivo+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -23,16 +23,61 @@ footer{bottom:4vh;padding-top:2.5vh;border-top:1px solid #ffffff59;gap:15px}.tra
 dialog{background:#111f31f5;color:inherit;width:min(450px,92vw);border:1px solid #fff3;border-radius:22px;padding:24px}dialog::backdrop{background:#08102266;backdrop-filter:blur(10px)}#list button{width:100%;justify-content:flex-start;height:70px;border-bottom:1px solid #fff2;font:italic 500 25px 'Bodoni Moda',Georgia,serif}#list small{width:65px}#list span{width:48px;height:42px;border-radius:8px;margin-right:10px}dialog p{font:14px/1.6 'Trebuchet MS',sans-serif;color:#fffc;margin:20px 0 0}#error{display:none;position:fixed;inset:28% 10%;background:#142336;padding:30px;z-index:8}
 @media(max-width:760px){body{--p:6vw}header{top:3vh}.brand{font-size:22px;gap:6px}.brand svg{width:36px}nav{gap:6px}.pill{padding:0 14px}.mix input,#hint{display:none}footer{bottom:3vh;flex-wrap:wrap;padding-top:1vh;gap:8px}#dial{order:-1;width:100%}#dial button{font-size:11px}.transport{gap:6px}#play{height:49px;width:49px}main,#journey{bottom:max(24vh,155px)}h1{font-size:min(17vw,11vh);margin:8px 0}#subtitle{margin-bottom:16px}#explore{height:43px;padding:0 17px}#journey{align-items:flex-start;flex-direction:column;gap:6px}#place{font-size:27px}.mono{font-size:10px}.tools{gap:6px}#shade{background:linear-gradient(#0b163f50,transparent 26%,transparent 40%,#06132796 69%,#061226ef)}}
 @media(max-height:550px){header{top:2vh}main,#journey{bottom:23vh}h1{font-size:14vh;margin:2px 0}#subtitle{margin-bottom:6px}#hint,#dial,.mix input{display:none}footer{bottom:2vh;padding-top:1vh}#play{width:43px;height:43px}#journey{flex-direction:row}#place{font-size:23px}}
+[hidden]{display:none!important}
+#launch,.primary{background:#fff1cb;color:#1d2133;border:0;font-weight:bold;height:52px;padding:0 26px}
+#launch:hover,.primary:hover{background:var(--accent);color:#181b2b}
+#explore{background:#101a3659;color:white;height:52px;border:1px solid #fff8;gap:9px}
+#explore:hover{background:#29334b}
+main .tools{gap:13px}h1{font-size:min(9.3vw,16vh)}
+#subtitle{font-size:clamp(16px,1.36vw,22px);text-shadow:0 1px 6px #101225}
+#hint{white-space:pre-wrap;font:12px 'Chivo Mono',monospace;letter-spacing:.05em}
+#list small{width:55px}#list strong{margin-left:auto;font:12px 'Chivo Mono',monospace}
+#soundLabel{font-size:10px;letter-spacing:.08em}
+#hud,.racing header,.racing main,.racing footer,.racing #journey,.racing #hint{display:none}
+.racing #shade{background:linear-gradient(#041426aa,transparent 22%,transparent 74%,#06162d9c)}
+.racing #hud{display:block;pointer-events:none;position:fixed;inset:0;text-shadow:0 1px 6px #122336}
+#bar{position:absolute;top:4vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:flex-start}
+#total,#caught{font:bold 25px 'Chivo Mono',monospace;margin:3px 0}
+#track{display:flex;gap:5px;margin:7px 0}
+#track span{height:6px;background:#ffffff54;width:clamp(8px,1.8vw,38px);border-radius:6px}
+#track .next{background:white}#track .hit{background:#65ffcd}#track .perfect{background:#ffd260}#track .miss{background:#f7705e}
+#middle{text-align:center;position:absolute;top:4vh;left:50%;transform:translateX(-50%)}
+#combo,#notice{color:#ffedb8;font-size:15px;margin-top:6px}
+#pause{background:#11263988}
+#boost{touch-action:none;position:absolute;bottom:5vh;right:4vw;height:55px;background:linear-gradient(to right,#ffb13f var(--fill,0%),#0b1b36a8 var(--fill,0%));font:bold 14px 'Chivo Mono',monospace;letter-spacing:1px;text-shadow:0 1px 4px #1c1227}
+#boost.held{border:2px solid #ffe899;color:white}
+#message,#countdown,#tip{position:absolute;width:100%;text-align:center;top:23%;font:bold 30px Georgia}
+#countdown{font:italic 74px Georgia;top:29%}
+#tip{top:auto;bottom:20%;font:15px 'Trebuchet MS',sans-serif}
+#tip span,#message{filter:drop-shadow(0 2px 4px #0008)}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#05142f77;backdrop-filter:blur(7px);overflow:auto}
+#card{background:#101d32dc;width:min(92vw,460px);padding:32px;text-align:center;border:1px solid #ffffff47;border-radius:25px}
+#card h2{font:italic 500 49px/1.2 'Bodoni Moda',Georgia,serif;margin:14px 0}
+#card p{line-height:1.55;margin:17px 0 23px;color:#fffe}
+#stats{color:var(--accent);font:15px 'Chivo Mono',monospace}
+#card button{width:100%}#card .flex{margin-top:10px;gap:10px}
+@media(max-width:760px){
+h1{font-size:min(16vw,12vh)}#launch,#explore{padding:0 16px;font-size:14px;height:47px}#subtitle{max-width:85vw;font-size:15px}
+#launch svg,#explore svg{display:none}
+#middle{top:12vh}#total,#caught{font-size:18px}#soundLabel{display:none}
+#tip{bottom:18%;font-size:13px}#boost{right:3vw;height:46px;font-size:12px}#message{top:26%;font-size:23px}
+#card{padding:24px}#bar .mono{letter-spacing:1px}
+}
+@media(max-height:550px){#middle{top:3vh}#tip{display:none}#launch,#explore{height:42px}h1{font-size:14vh}#card{padding:14px}#card h2{font-size:32px;margin:3px}#card p{margin:5px 0}}
 </style></head><body>
 <canvas id="world" aria-label="Interactive island landscape. Drag to look around, scroll to fly, or explore with the arrow keys."></canvas><canvas id="weather" aria-hidden="true"></canvas><div id="shade"></div>
 <header><div class="flex brand"><svg viewBox="0 0 48 40"><path d="M6 23a18 18 0 0 1 36 0M2 25q6-6 15-1t16 0q7-4 13-1M5 31q5-5 13-1t15 0q6-3 10-2M12 35q10 6 24 0M12 20a12 12 0 0 1 24 0M18 19a6 6 0 0 1 12 0"/></svg>Drift <em>FM</em></div>
-<nav><button id="stations" class="pill"><svg viewBox="0 0 24 24"><path d="M3 10v4m5-8v12m5-15v18m5-14v10m4-7v4"/></svg>Stations</button><button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></nav></header>
-<main><div aria-live="polite"><div id="freq" class="flex freq mono"></div><h1 id="title"></h1><p id="subtitle"></p></div><button id="explore" class="pill">Explore island <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></main>
+<nav><button id="stations" class="pill"><svg viewBox="0 0 24 24"><path d="M3 10v4m5-8v12m5-15v18m5-14v10m4-7v4"/></svg>Courses</button><button id="full" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></nav></header>
+<main><div aria-live="polite"><div id="freq" class="flex freq mono"></div><h1 id="title">Signal Run</h1><p id="subtitle"></p></div><div class="flex tools"><button id="launch" class="pill"><svg viewBox="0 0 24 24"><path d="M2 9L22 2 15 22 11 13Z M11 13L22 2"/></svg>Start flight</button><button id="explore" class="pill">Free flight <svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></div></main>
 <div id="hint"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>Drag to look around</div>
-<div id="journey"><div><div id="label" class="mono"></div><div id="place" aria-live="polite"></div><div class="flex tools"><button id="home" class="pill">↖ &nbsp; Radio</button><button class="pill" id="action"></button></div></div><div class="flex tools"><button id="out" class="circle" aria-label="Fly back">−</button><button id="in" class="circle" aria-label="Fly forward">+</button><button id="way" class="pill">Next view &nbsp; →</button></div></div>
-<footer><div class="flex transport"><button id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7Z" fill="currentColor"/></svg></button><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3L21 12 6 21Z"/></svg></button><button id="next" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor"/></svg></button></div>
-<div id="dial" aria-label="Station tuner"></div><div class="flex mix"><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button><input aria-label="Volume" type="range" id="vol" value="45"><button id="help" aria-label="Controls and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button></div></footer>
-<dialog id="menu"><div class="flex between"><span id="menuTitle" class="mono">Stations</span><button id="closeMenu" aria-label="Close">✕</button></div><section id="list"></section><div id="guide"><p>Drag to look around. Scroll or pinch to fly. Choose Explore island for three viewpoints and a special control at each stop. Light the beacon, change the weather, or send the sailboats out to sea.</p><p>Use W A S D to move, Q and E to descend and climb, and the arrow keys to look around. Press R to return, Space to listen, or 1–5 to tune.</p><p>Original soundscapes synthesized in your browser. No recordings or streams. Landscapes are built from triangles, light, and a little noise.</p></div></dialog>
+<div id="journey"><div><div id="label" class="mono"></div><div id="place" aria-live="polite"></div><div class="flex tools"><button id="home" class="pill">↖ &nbsp; Menu</button><button class="pill" id="action"></button></div></div><div class="flex tools"><button id="out" class="circle" aria-label="Fly back">−</button><button id="in" class="circle" aria-label="Fly forward">+</button><button id="way" class="pill">Next view &nbsp; →</button></div></div>
+<footer><div class="flex transport"><button id="prev" aria-label="Previous station"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5L8 12l11 7Z" fill="currentColor"/></svg></button><button id="play" title="Toggle nature sounds" aria-label="Play island sounds"><svg viewBox="0 0 24 24"><path id="symbol" d="M6 3L21 12 6 21Z"/></svg></button><button id="next" aria-label="Next station"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor"/></svg></button></div>
+<div id="dial" aria-label="Station tuner"></div><div class="flex mix"><span id="soundLabel" class="mono">Sound off</span><button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg></button><input aria-label="Volume" type="range" id="vol" value="45"><button id="help" aria-label="Controls and credits"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button></div></footer>
+<dialog id="menu"><div class="flex between"><span id="menuTitle" class="mono">Stations</span><button id="closeMenu" aria-label="Close">✕</button></div><section id="list"></section><div id="guide"><p><strong>Signal Run</strong> · Start a flight and steer with arrows, WASD or drag. Forward flight is automatic. Line up the white dot with the gold ring in the guide. Eight rings earn bronze, ten earn silver and all twelve earn gold.</p><p>Center hits earn 160 points instead of 100. Each consecutive hit adds 20, up to 100 extra. Hold Space or Boost for at least 55% of a leg to double the gate score. Esc pauses. Power all five islands to unlock aurora wings.</p><p><strong>Free flight</strong></p><p>Drag to look around. Scroll or pinch to fly. Choose Explore island for three viewpoints and a special control at each stop. Light the beacon, change the weather, or send the sailboats out to sea.</p><p>Use W A S D to move, Q and E to descend and climb, and the arrow keys to look around. Press R to return, Space to listen, or 1–5 to tune.</p><p>Original soundscapes synthesized in your browser. No recordings or streams. Landscapes are built from triangles, light, and a little noise.</p></div></dialog>
+<div id="hud"><div id="bar"><div><span id="par" class="mono"></span><div id="total"></div><div id="combo"></div></div><button id="pause" class="circle" aria-label="Pause flight"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" style="stroke-width:4"/></svg></button></div>
+<div id="middle"><div class="mono">Rings</div><div id="caught"></div><div id="track"></div><div id="notice"></div></div>
+<div id="message"></div><div id="countdown"></div><div id="tip"></div><button id="boost" class="pill">BOOST ×2</button>
+<div id="overlay" hidden><div id="card"><small id="ribbon"></small><h2 id="result"></h2><div id="stats"></div><p id="summary"></p><button id="advance" class="primary pill"></button><div class="flex"><button id="again" class="pill"></button><button id="quit" class="pill">Menu</button></div></div></div></div>
 <div id="error">The 3D scene needs WebGL. Try a browser with hardware acceleration enabled.</div>
 <script>
 'use strict'
@@ -308,16 +353,17 @@ function boat(x,y,z,s){
 function build(){
  data=[];seed=random(233+index*183);C=colors;white=mix(C[2],rgb('fff8df'),.56);ink=mul(C[6],.57);roof=index===4?rgb('da5575'):index===1?rgb('984e3b'):rgb('d84331');amber=C[8];wood=mix(C[7],rgb('743e23'),.48);leaf=C[6];grass=C[5]
  for(let i=0;i<(gl?25:11);i++){
- let a=i*2.4,r=36+seed()*38
+ let a=i*2.4,r=(run?46:36)+seed()*38
  island(sin(a)*r,1+seed()*3.7,cos(a)*r,5+seed()*9,5+seed()*9,15)}
- island(-15,2.6,-9,6,5,40);island(14,3.2,-13,6,7,34)
- island(-14,1,14,5,6,31);island(17,1.4,13,6,6,40)
+ const span=run?1.87:1
+ island(-15*span,2.6,-9*span,6,5,40);island(14*span,3.2,-13*span,6,7,34)
+ island(-14*span,1,14*span,5,6,31);island(17*span,1.4,13*span,6,6,40)
  island(1,2,0,6.4,4.1,43,true)
  if(index===0)mill()
  if(index===1){lodge(1,2,0,2.35);pine(5,2,-.72,8);pine(-2.53,2,1,6.3)}
  if(index===2)tower()
  if(index===3){lodge(1,2,0,1.45);}
- if(index===4){gate(1,2,0,1.9);gate(-15,2.6,-9,1.2);gate(14,3.2,-13,1.42)}
+ if(index===4){gate(1,2,0,1.9);gate(-15*span,2.6,-9*span,1.2);gate(14*span,3.2,-13*span,1.42)}
  for(let i=0;i<22;i++)box(1,2.05-min(1.29,i*.136),3+i*.31,1.76,.15,.29,mul(wood,.85+seed()*.3))
  for(let i=0;i<=4;i++)for(let k of [-1,1]){
  let z=5.16+i*1.08
@@ -349,7 +395,7 @@ function animate(t){
  box(1+sin(u)*.94,10.99,cos(u)*.94,.32,.55,.32,[2,1.8,1.1],true)
  }
  if(index===3){
- boat(5+magic*5,.09*sin(t),7+magic*6,1.45);boat(-8-magic*2,.07*cos(t),-4+magic*11,1.28)
+ boat(5+magic*(run?1:5),.09*sin(t),7+magic*(run?1:6),1.45);boat(-8-magic*2,.07*cos(t),-4+magic*11,1.28)
  }
  if(index===4)for(let j=0;j<28;j++){
  let x=sin(j*37)*17,z=cos(j*23)*15,y=6+sin(t*.4+j)*(1.3+magic*4)+cos(j*5)*4
@@ -362,7 +408,7 @@ function animate(t){
  let elbow=at(.35*k,.14+.09*sin(t*4+j),0),tip=at(.83*k,.07+.25*sin(t*4+j),-.18)
  tri(at(0,0,.21),at(0,0,-.22),elbow,ink);tri(elbow,tip,at(.24*k,0,-.16),ink)}
  }
- upload(moving,data)
+ raceObjects(t);upload(moving,data)
 }
 // Seamless stereo scores. Samples that extend beyond the loop fold back to the start.
 function score(id,rate=24000){
@@ -441,7 +487,7 @@ $('play').onclick=()=>{
  if(playing)fade();else listen()
  playing=!playing
  $('symbol').setAttribute('d',playing?'M5 4h5v16H5ZM14 4h5v16h-5Z':'M6 3L21 12 6 21Z')
- $('play').ariaLabel=playing?'Pause':'Play'
+ $('play').ariaLabel=playing?'Pause island sounds':'Play island sounds';$('soundLabel').textContent=playing?'Sound on':'Sound off'
 }
 function adjust(){
  let v=+$('vol').value
@@ -568,9 +614,20 @@ function rotate(x,y){
 $('explore').onclick=()=>visit(0);$('way').onclick=()=>visit((view+1)%3)
 $('home').onclick=()=>home();$('in').onclick=()=>fly(3);$('out').onclick=()=>fly(-3)
 const canvas=$('world')
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>pointers.delete(e.pointerId)
+canvas.onpointerdown=e=>{
+ if(run){
+ if(run.state!=='flying')return
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:run.x,y:run.y,u:e.clientX,v:e.clientY};return
+ }canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY])}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{pointers.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null}
 canvas.onpointermove=e=>{
+ if(run){
+ if(drag?.id===e.pointerId){
+ const scale=9/min(innerWidth,innerHeight)
+ drag.x=clamp(drag.x+(e.clientX-drag.u)*scale,-3,3);drag.y=clamp(drag.y-(e.clientY-drag.v)*scale,-2.85,2.85)
+ drag.u=e.clientX;drag.v=e.clientY
+ }return}
  if(!pointers.has(e.pointerId))return
  const [x,y]=pointers.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y
  if(pointers.size===2){
@@ -579,7 +636,7 @@ canvas.onpointermove=e=>{
  }else if(dx||dy)rotate(-dx*.004,dy*.004)
  pointers.set(e.pointerId,[e.clientX,e.clientY])
 }
-canvas.onwheel=e=>{e.preventDefault();fly(clamp(-e.deltaY*.018,-3,3))}
+canvas.onwheel=e=>{e.preventDefault();if(run)return;fly(clamp(-e.deltaY*.018,-3,3))}
 function actionLabel(){
  const words=[['Catch the wind','Slow the mill'],['Clear the rain','Bring back rain'],['Light the beacon','Dim the beacon'],['Set sail','Return to shore'],['Wake the sky','Quiet the sky']]
  $('action').textContent=words[index][+active]
@@ -589,20 +646,20 @@ $('action').onclick=()=>{active=!active;actionLabel();changed=true}
 function tune(i){
  index=(i+5)%5;let [f,name,desc,p]=stations[index]
  colors=p.split(' ').map(rgb);document.body.style.setProperty('--accent',['#ffdfa3','#baffdc','#ffd093','#e7ddff','#9cffe2'][index])
- $('title').textContent=name;$('freq').textContent=f+' MHz';$('subtitle').textContent=desc
+ courseMenu()
  document.querySelectorAll('#dial button,#list button').forEach((b,k)=>b.setAttribute('aria-current',k%5===index))
- active=false;magic=wind=0;actionLabel();build();home(true);if(playing)listen()
+ active=records[index]?.hits>=8;magic=active?1:0;wind=0;actionLabel();build();home(true);if(playing)listen()
 }
 stations.forEach(([f,name,,p],i)=>{
  const b=document.createElement('button'),m=document.createElement('button')
  b.innerHTML='<b>'+'<i></i>'.repeat(11)+'</b>'+f;b.ariaLabel=name+' '+f+' MHz'
  b.onclick=()=>tune(i);$('dial').append(b)
  const [sky,horizon,sun,ocean]=p.split(' ')
- m.innerHTML='<span style="background:radial-gradient(circle at 65% 43%,#'+sun+' 14%,transparent 16%),linear-gradient(#'+sky+',#'+horizon+' 61%,#'+ocean+' 62%)"></span><small>'+f+'</small>'+name
+ m.innerHTML='<span style="background:radial-gradient(circle at 65% 43%,#'+sun+' 14%,transparent 16%),linear-gradient(#'+sky+',#'+horizon+' 61%,#'+ocean+' 62%)"></span><small>'+f+'</small>'+name+'<strong></strong>'
  m.onclick=()=>{$('menu').close();tune(i)};$('list').append(m)
 })
 $('prev').onclick=()=>tune(index-1);$('next').onclick=()=>tune(index+1)
-function panel(help){$('list').hidden=help;$('guide').hidden=!help;$('menuTitle').textContent=help?'Field guide':'Stations';keys.clear();$('menu').showModal()}
+function panel(help){$('list').hidden=help;$('guide').hidden=!help;$('menuTitle').textContent=help?'How to fly':'Courses';keys.clear();$('menu').showModal()}
 $('stations').onclick=()=>panel(false);$('help').onclick=()=>panel(true);$('closeMenu').onclick=()=>$('menu').close()
 if(gl)canvas.addEventListener('webglcontextrestored',()=>location.reload())
 if(!document.fullscreenEnabled)$('full').style.display='none'
@@ -610,24 +667,33 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 window.onkeydown=e=>{
  if($('menu').open||e.ctrlKey||e.altKey||e.metaKey||e.target===$('vol'))return
  const k=e.key.toLowerCase()
+ if(run){
+ if(k==='escape'||k==='p'){e.preventDefault();if(!e.repeat){if(run.state==='paused')$('advance').click();else pauseRun()}return}
+ if(run.state==='flying'){keys.add(k);if(k===' '||k.startsWith('arrow'))e.preventDefault()}
+ return
+ }
+ if(k==='enter'&&e.target===document.body&&!document.body.classList.contains('tour')){glideStart();return}
  if(k==='r'||k==='escape')home()
  if(/^[1-5]$/.test(k)&&!e.repeat)tune(+k-1)
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)$('play').click()}
  if(['w','a','s','d','q','e','arrowup','arrowdown','arrowright','arrowleft'].includes(k)){keys.add(k);e.preventDefault()}
 }
-window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>{keys.clear();pointers.clear()}
+window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>{keys.clear();pointers.clear();pauseRun()}
 window.onresize=()=>{resize();if(!document.body.classList.contains('tour'))home(true);changed=true}
 function frame(ms){
  requestAnimationFrame(frame)
  if(ms-last<(gl?30:90)&&!changed)return
  const dt=min(.16,(ms-last)/1000);last=ms
- if(keys.size){
+ if(run){
+ if(run.state==='paused'||run.state==='done'){if(!changed)return}
+ else for(let left=dt;left>0;left-=1/90)updateRace(min(left,1/90))
+ }else if(keys.size){
  const dir=(a,b)=>Number(keys.has(a))-Number(keys.has(b))
  rotate(dir('arrowright','arrowleft')*dt*1.45,dir('arrowup','arrowdown')*dt*1.25)
  fly(dir('w','s')*dt*7,dir('d','a')*dt*7,dir('e','q')*dt*5)
  }
  const still=reduced.matches
- if(still&&!changed)return
+ if(still&&!changed&&!run)return
  magic+=((active?1:0)-magic)*(still?1:1-Math.exp(-dt*(index===3?.4:1.55)))
  if(!still){elapsed+=dt;wind+=magic*dt*.97}
  const delta=target.map((v,k)=>v-cam[k])
@@ -635,7 +701,220 @@ function frame(ms){
  let pose=cam.slice()
  if(view>=0&&!still){pose[1]+=sin(elapsed*.54)*.12;pose[0]+=sin(elapsed*.28)*.34}
  if(!document.body.classList.contains('tour')&&!still){pose[1]+=sin(elapsed*.47)*.15;pose[3]+=sin(elapsed*.17)*.017}
- animate(elapsed);draw(elapsed,pose);effects(elapsed,pose);changed=false
+ if(run)pose=raceCamera()
+ animate(elapsed);draw(elapsed,pose);effects(elapsed,pose);if(run)radar();changed=false
 }
+// Signal Run. The track is a cylindrical coordinate system centered on the landmark.
+const order=[2,0,1,3,4], prizes=['The mill turns faster','The clouds part','The beacon shines','The fleet sets sail','The aurora wakes']
+const layouts=[
+ [[0,0],[1,1],[2,2],[.5,1],[-1,0],[-2,-1],[-1,1],[0,2],[2,.5],[1,-1],[-1,-1.5],[0,0]],
+ [[0,0],[0,-1],[-2,-1],[-2,1],[.5,2],[2,0],[1,-2],[-1,-1],[-2,1.5],[0,2],[2,0],[0,-1]],
+ [[0,0],[1,0],[2,1],[1,2],[-1,1],[-2,0],[-1,-1],[1,-1.5],[2,0],[0,1.5],[-2,0],[0,0]],
+ [[0,0],[-2,1],[0,2],[2,1],[1,-1.5],[-2,-1.5],[-2,1],[1,1],[2,-1],[0,-2],[-2,0],[0,2]],
+ [[0,0],[2,1],[0,2],[-2,0],[0,-2],[2,0],[0,2],[-2,1],[0,-1],[2,-2],[1,1],[-2,2]]
+]
+let records={}
+try{records=JSON.parse(localStorage.getItem('signal-run-v1'))||{}}catch{}
+const level=()=>order.indexOf(index)
+const medal=h=>h===12?'Gold':h>=10?'Silver':h>=8?'Bronze':''
+const completed=()=>order.filter(id=>records[id]?.hits>=8).length
+const reward=()=>completed()===5
+let run=null,drag=null,boostHeld=false
+const gap=TAU/12, radius=18
+function courseMenu(){
+ const best=records[index]
+ $('freq').textContent='Course 0'+(level()+1)+' / 05   ·   '+stations[index][1]
+ $('subtitle').textContent='Fly through 8 of 12 rings to '+['spin the mill','clear the rain','light the beacon','launch the boats','wake the aurora'][index]+'.'
+ $('hint').textContent=(best?'Best '+best.score.toLocaleString()+'  ·  '+(medal(best.hits)||best.hits+'/12 rings')+'    /    ':'')+completed()+' of 5 islands powered'
+ if(reward())$('hint').textContent+='  ·  Aurora wings'
+ Array.from($('list').children).forEach((b,id)=>{b.lastElementChild.textContent=medal(records[id]?.hits)||''})
+}
+function point(a,x,y,z=0){
+ return [1+sin(a)*(radius+x)+cos(a)*z,6.4+y,cos(a)*(radius+x)-sin(a)*z]
+}
+function gateAt(i){
+ const [x,y]=layouts[index][i]
+ return {a:(i+1)*gap,x,y,r:1.53-level()*.105}
+}
+function glideStart(){
+ if($('menu').open)$('menu').close()
+ keys.clear();pointers.clear();drag=null;boostHeld=false
+ home(true);active=false;magic=0;actionLabel()
+ run={state:'flying',time:0,ready:2.4,a:0,x:0,y:0,vx:0,vy:0,n:0,hits:0,streak:0,perfect:0,score:0,charged:0,flash:0,sparks:[],trail:[],marks:[],boost:false}
+ document.body.classList.add('racing')
+ $('overlay').hidden=true;$('pause').hidden=false
+ $('par').textContent=stations[index][1]
+ $('track').innerHTML='<span></span>'.repeat(12)
+ $('tip').textContent=innerWidth<761?'Drag to steer  ·  Hold boost for double points':'Arrows / WASD or drag to steer   ·   Hold Space to boost'
+ $('tip').hidden=false;$('message').textContent='';$('notice').textContent=''
+ document.activeElement?.blur();build();refresh();changed=true
+}
+function refresh(){
+ $('total').textContent=run.score.toLocaleString()
+ $('caught').textContent=run.hits+' / 12'
+ $('combo').textContent=run.streak>1?run.streak+' in a row':''
+ $('track').childNodes.forEach((el,i)=>el.className=run.marks[i]||(i===run.n?'next':''))
+}
+function pauseRun(){
+ if(!run||run.state!=='flying')return
+ run.state='paused';keys.clear();drag=null;boostHeld=false
+ $('overlay').hidden=false;$('pause').hidden=true
+ $('result').textContent='Paused';$('ribbon').textContent=stations[index][1]
+ $('summary').textContent='Steer with arrows, WASD or drag. Hold Space or Boost to fly faster. Aim for the small center diamond.'
+ $('advance').hidden=false;$('advance').textContent='Resume'
+ $('again').textContent='Restart';$('stats').textContent=run.hits+' rings  ·  '+run.score+' pts'
+}
+function leave(){
+ run=null;keys.clear();drag=null;boostHeld=false
+ document.body.classList.remove('racing');$('overlay').hidden=true
+ tune(index);changed=true
+}
+function finish(){
+ const r=run,old=records[index]||{score:0,hits:0}
+ r.state='done';changed=true;keys.clear();boostHeld=false;drag=null
+ records[index]={score:max(r.score,old.score),hits:max(r.hits,old.hits)}
+ try{localStorage.setItem('signal-run-v1',JSON.stringify(records))}catch{}
+ const won=r.hits>=8
+ $('overlay').hidden=false;$('pause').hidden=true
+ $('result').textContent=won?medal(r.hits)+' flight':'Signal lost'
+ $('ribbon').textContent=stations[index][1]+'  /  '+(r.score>old.score?'New best':'Best '+old.score)
+ $('stats').textContent=r.score.toLocaleString()+' pts   ·   '+r.hits+'/12 rings   ·   '+r.perfect+' perfect'
+ $('summary').textContent=won?prizes[index]+'. '+(reward()?'All five islands powered. Aurora wings unlocked!':completed()+' of 5 islands powered. '+(r.hits<12?'Catch all 12 for gold.':'Flawless route!')):'You needed '+(8-r.hits)+' more. Follow the gold ring and use the small aiming guide below your glider.'
+ $('advance').hidden=!won
+ $('advance').textContent='Fly '+stations[order[(level()+1)%5]][1]+' →'
+ $('again').textContent='Try again'
+}
+$('launch').onclick=glideStart;$('pause').onclick=pauseRun;$('again').onclick=glideStart;$('quit').onclick=leave
+$('advance').onclick=()=>{
+ if(run.state==='paused'){
+ run.state='flying';run.ready=1.3;$('overlay').hidden=true;$('pause').hidden=false;document.activeElement.blur();changed=true
+ }else{const id=order[(level()+1)%5];leave();tune(id);glideStart()}
+}
+$('boost').onpointerdown=e=>{e.preventDefault();$('boost').setPointerCapture(e.pointerId);boostHeld=true}
+$('boost').onpointerup=$('boost').onlostpointercapture=$('boost').onpointercancel=()=>boostHeld=false
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRun()})
+function pass(g){
+ const r=run,d=Math.hypot(r.x-g.x,r.y-g.y),hit=d<=g.r,perfect=d<g.r*.4
+ const doubled=r.charged>=.55
+ let points=0
+ if(hit){
+ r.streak++;r.hits++;if(perfect)r.perfect++
+ points=((perfect?160:100)+min(5,r.streak-1)*20)*(doubled?2:1)
+ r.score+=points
+ if(r.hits===8){active=true;actionLabel();$('notice').textContent=prizes[index]}
+ if(!reduced.matches)for(let k=0;k<25;k++){
+ const a=k*TAU/25
+ r.sparks.push([g.a,g.x+sin(a)*g.r,g.y+cos(a)*g.r,sin(a)*2,cos(a)*2,r.time])
+ }
+ }else r.streak=0
+ r.marks.push(hit?perfect?'perfect':'hit':'miss')
+ r.n++;r.flash=.79;r.charged=0
+ $('message').textContent=hit?(perfect?'Perfect  ':'')+(doubled?'×2  ':'')+'+'+points:'Miss'
+ $('message').style.color=hit?'#fff8bc':'#ffb6a7'
+ refresh()
+ if(r.n===12){r.state='coast';r.coast=2.25}
+}
+function updateRace(dt){
+ const r=run
+ if(r.state==='paused'||r.state==='done')return
+ r.ready=max(0,r.ready-dt)
+ $('countdown').textContent=r.ready>0?Math.ceil(r.ready):''
+ if(r.ready)return
+ $('tip').hidden=r.time>3.4
+ r.boost=r.state==='flying'&&(keys.has(' ')||boostHeld)
+ $('boost').classList.toggle('held',r.boost)
+ const dir=(a,b,c,d)=>Number(keys.has(a)||keys.has(b))-Number(keys.has(c)||keys.has(d))
+ let dx=dir('d','arrowright','a','arrowleft'),dy=dir('w','arrowup','s','arrowdown')
+ if(drag){dx=clamp((drag.x-r.x)*2,-1,1);dy=clamp((drag.y-r.y)*2,-1,1)}
+ const v=4.1+level()*.35
+ r.vx+=(dx*v-r.vx)*(1-Math.exp(-dt*14));r.vy+=(dy*v-r.vy)*(1-Math.exp(-dt*14))
+ r.x=clamp(r.x+dt*r.vx,-3,3);r.y=clamp(r.y+dt*r.vy,-2.85,2.85)
+ const speed=(4.25+level()*.55+r.n*.067)*(r.boost?1.52:1)
+ if(r.state==='flying')r.a+=dt*speed/radius;r.time+=dt;r.flash=max(0,r.flash-dt)
+ if(r.boost)r.charged+=dt*speed/(radius*gap)
+ if(r.state==='flying'&&r.a>=(r.n+1)*gap)pass(gateAt(r.n))
+ if(r.state==='coast'&&(r.coast-=dt)<=0)finish()
+ r.trail.push([r.a,r.x,r.y,r.vx,r.time])
+ while(r.trail.length&&r.time-r.trail[0][4]>.61)r.trail.shift()
+ r.sparks=r.sparks.filter(s=>r.time-s[5]<.67)
+ $('message').style.opacity=min(1,r.flash*4)
+ $('boost').style.setProperty('--fill',min(100,100*r.charged/.55)+'%')
+}
+function raceCamera(){
+ const r=run,portrait=aspect<.85
+ if(r.state==='coast'||r.state==='done'){
+ const start=[...point(TAU,r.x*(portrait?.99:.62)-.45,r.y*.68+2.4,-(portrait?9.4:7.2)),PI/2-.055,-.172]
+ const end=homeCam(),f=clamp((2.25-r.coast)/1.65,0,1)
+ return mix(start,end,reduced.matches?1:f*f*(3-2*f))
+ }
+ const back=portrait?9.4:7.2
+ const pos=point(r.a,r.x*(portrait?.99:.62)-.45,r.y*.68+2.40,-back)
+ return [...pos,PI/2-r.a+.055,-.172]
+}
+function airframe(at,bank,tilt,scale){
+ const paint=reward()?rgb('65ffe2'):rgb('ff6640'),ivory=rgb('fff9dc'),blue=rgb('213952')
+ function p(x,y,z){return at((x*cos(bank)+y*sin(bank))*scale,(y*cos(bank)-x*sin(bank)+tilt*z)*scale,z*scale)}
+ for(let k of [-1,1]){
+ const nose=p(0,.06,1.38),tip=p(k*1.52,.23,-.6),tail=p(k*.17,.06,-.42),base=p(0,-.22,-.61)
+ tri(nose,tip,tail,k>0?ivory:rgb('ffe4ae'),false)
+ tri(nose,tail,base,blue,false)
+ tri(tip,p(k*1.24,.206,-.24),p(k*1.16,.187,-.56),paint,false)
+ tri(p(k*.19,.07,-.41),p(k*.46,.114,-.451),p(k*.22,.105,.5),paint,false)
+ tri(tip,p(k*1.41,.24,-.5),p(k*1.5,.53,-.78),paint,false)
+ tri(base,tail,p(0,.05,-.46),paint,false)
+ }
+}
+function raceObjects(t){
+ if(!run){
+ if(!document.body.classList.contains('tour')){
+ const a=aspect<.9?-2:-5.6
+ airframe((x,y,z)=>[a+x*.72+z*.69,6.6+y+sin(t*.9)*.18,10+x*.69-z*.72],-.28+.09*sin(t),.14,aspect<.9?.64:1.08)
+ }
+ return
+ }
+ const r=run
+ for(let i=r.n;i<min(r.n+4,12);i++){
+ const g=gateAt(i),first=i===r.n
+ const pt=(a,d)=>point(g.a,g.x+sin(a)*d,g.y+cos(a)*d)
+ const color=first?rgb('ffb028'):rgb('92e4fb')
+ for(let k=0;k<48;k++){
+ const a=k*TAU/48,b=(k+1)*TAU/48
+ const strip=(l,h,c)=>face(pt(a,l),pt(a,h),pt(b,h),pt(b,l),c,false)
+ strip(g.r-.1,g.r+.18,first?rgb('89391a'):rgb('275671'))
+ strip(g.r-.07,g.r+.135,color)
+ if(k%12<8)strip(g.r-.046,g.r+.032,[1,1,.94])
+ if(k%12===0)tri(pt(a-.105,g.r+.2),pt(a+.105,g.r+.2),pt(a,g.r+.4),[1,1,1],false)
+ }
+ if(first){
+ const u=g.r*.26
+ for(let j=0;j<4;j++){
+ let a=j*PI/2
+ face(pt(a,u),pt(a+PI/2,u),pt(a+PI/2,u*.56),pt(a,u*.56),[1,1,.88],false)}
+ }}
+ for(const [a,x,y,dx,dy,start] of r.sparks){
+ const life=r.time-start,p=point(a,x+dx*life,y+dy*life-life*life,life*4)
+ cone(...p,.09-life*.115,0,.19-life*.25,[1,.91,.35],4)
+ }
+ for(let k of [-1,1]){
+ let prev
+ for(const [a,x,y,v,time] of r.trail){
+ const size=(r.boost?.13:.054)*max(0,1-(r.time-time)/.62)
+ const p=point(a,x+k*1.45,y+.21-k*v*.112,-.58)
+ if(prev&&size>.001)rod(prev,p,size,r.boost?[1,.72,.22]:[.91,1,1],3)
+ prev=p
+ }}
+ airframe((x,y,z)=>point(r.a,r.x+x,r.y+y,z),r.vx*.085,r.vy*.05,.84)
+}
+function radar(){
+ if(run.n===12)return
+ const g=gateAt(run.n),w=innerWidth,h=innerHeight,s=min(12,w/38,h/55),cx=w/2,cy=h-s*4.6
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.translate(cx,cy);ctx.scale(s,s)
+ ctx.beginPath();ctx.roundRect(-4,-3.8,8,7.6,1);ctx.fillStyle='#0916299c';ctx.fill()
+ ctx.strokeStyle='#ffffff42';ctx.lineWidth=.08;ctx.stroke()
+ ctx.beginPath();ctx.arc(g.x,-g.y,g.r,0,TAU);ctx.strokeStyle='#ffca58';ctx.lineWidth=.22;ctx.stroke()
+ ctx.beginPath();ctx.arc(run.x,-run.y,.36,0,TAU);ctx.fillStyle='#fff';ctx.fill();ctx.restore()
+}
+
+
 resize();tune(2);requestAnimationFrame(frame)
 </script></body></html>
