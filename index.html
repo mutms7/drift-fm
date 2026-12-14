@@ -843,7 +843,7 @@ function updateRace(dt){
 function raceCamera(){
  const r=run,portrait=aspect<.85
  if(r.state==='coast'||r.state==='done'){
- const start=[...point(TAU,r.x*(portrait?.99:.62)-.45,r.y*.68+2.4,-(portrait?9.4:7.2)),PI/2-.055,-.172]
+ const start=[...point(TAU,r.x*(portrait?.99:.62)-.45,r.y*.68+2.4,-(portrait?9.4:7.2)),PI/2+.055,-.172]
  const end=homeCam(),f=clamp((2.25-r.coast)/1.65,0,1)
  return mix(start,end,reduced.matches?1:f*f*(3-2*f))
  }
@@ -880,9 +880,11 @@ function raceObjects(t){
  for(let k=0;k<48;k++){
  const a=k*TAU/48,b=(k+1)*TAU/48
  const strip=(l,h,c)=>face(pt(a,l),pt(a,h),pt(b,h),pt(b,l),c,false)
- strip(g.r-.1,g.r+.18,first?rgb('89391a'):rgb('275671'))
- strip(g.r-.07,g.r+.135,color)
- if(k%12<8)strip(g.r-.046,g.r+.032,[1,1,.94])
+ const edge=first?rgb('89391a'):rgb('275671')
+ strip(g.r-.10,g.r-.065,edge)
+ strip(g.r-.065,g.r+.027,k%12<8?[1,1,.94]:color)
+ strip(g.r+.027,g.r+.135,color)
+ strip(g.r+.135,g.r+.18,edge)
  if(k%12===0)tri(pt(a-.105,g.r+.2),pt(a+.105,g.r+.2),pt(a,g.r+.4),[1,1,1],false)
  }
  if(first){
@@ -899,7 +901,7 @@ function raceObjects(t){
  let prev
  for(const [a,x,y,v,time] of r.trail){
  const size=(r.boost?.13:.054)*max(0,1-(r.time-time)/.62)
- const p=point(a,x+k*1.45,y+.21-k*v*.112,-.58)
+ const bank=v*.085,p=point(a,x+.84*(k*1.52*cos(bank)+.23*sin(bank)),y+.84*(.23*cos(bank)-k*1.52*sin(bank)),-.504)
  if(prev&&size>.001)rod(prev,p,size,r.boost?[1,.72,.22]:[.91,1,1],3)
  prev=p
  }}
