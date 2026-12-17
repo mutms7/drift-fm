@@ -502,19 +502,24 @@ function buildChannel(){
    endChunk(g.s)
  }
 }
-function ringMesh(g,first,last){
+function ringMesh(g,first,last,passed=false){
  const n=first?36:20,r=g.r
  const p=(i,d,offset=0)=>[g.x+d*sin(i*TAU/n),g.y+d*cos(i*TAU/n),-g.s+offset]
- const bright=g.bonus?[1.08,.41,1.4]:last?cyan:first?gold:rgb('9acfee'),dark=g.bonus?rgb('70289d'):first?rgb('a54b23'):rgb('335679')
+ const remaining=Flight.gateDistance(run,g)
+ const approach=clamp(1-Flight.gateETA(run,g)/Flight.cueWindow,0,1)
+ const ready=first&&Flight.aligned(run,g)
+ const bright=passed?g.c:ready&&approach>0?cyan:g.bonus?[1.08,.41,1.4]:first?gold:last?cyan:rgb('9acfee'),dark=g.bonus?rgb('70289d'):first?rgb('a54b23'):rgb('335679')
  for(let i=0;i<n;i++){
    const band=(a,b,c)=>face(p(i,a),p(i,b),p(i+1,b),p(i+1,a),c,false)
+   if(passed){if(i%4!==0)band(r-.04,r+.115,bright);continue}
    if(!first){band(r-.06,r+.15,bright);continue}
    band(r-.105,r-.03,i%9<6?snow:dark)
    band(r-.03,r+.17,bright);band(r+.17,r+.23,dark)
+   if(approach>0&&i<36*approach)band(r+.25,r+.34,ready?cyan:snow)
    face(p(i,r-.105),p(i+1,r-.105),p(i+1,r-.105,-.29),p(i,r-.105,-.29),dark)
    if(first&&i%9===0)tri(p(i-.7,r+.27),p(i+.7,r+.27),p(i,r+.65),snow,false)
  }
- if(first){
+ if(first&&remaining>2.8){
    for(let i=0;i<36;i+=9)face(p(i,.43),p(i+9,.43),p(i+9,.25),p(i,.25),snow,false)
  }
 }
@@ -576,6 +581,9 @@ function burst(evt){
 }
 function raceObjects(){
  const r=run,t=r.time
+ // Leave the scored hoop behind the wings for the camera to fly through.
+ const exit=r.exitRing
+ if(exit&&r.s-exit.s<5.2)ringMesh(exit,false,false,true)
  for(let i=r.n;i<min(r.n+3,r.path.count);i++){
    const g=Flight.target(r.path.rings[i],t)
    ringMesh(g,i===r.n,i===r.path.count-1&&r.config.mode!=='Endless')
@@ -623,9 +631,9 @@ function raceObjects(){
  airframe((x,y,z)=>[r.x+x,r.y+y,-r.s-z],planeBank(),r.pitch*.64+r.vy*.024,aspect<.8?.78:1)
 }
 function chaseCamera(){
- const r=run,mobile=aspect<.8,back=mobile?10.7:8.2
+ const r=run,mobile=aspect<.8,back=mobile?8.05:6.05
  const lightMotion=reduced.matches?0:1
  const yaw=.014*r.vx*lightMotion
- lens=(mobile?1.29:1.66)-lightMotion*clamp((r.speed-17)*.012,0,.19)
- return [r.x-yaw*back,r.y+(mobile?3.85:3.18),-r.s+back,yaw,-.147+lightMotion*clamp(r.vy*.008,-.05,.05),lightMotion*r.bank*.079]
+ lens=(mobile?1.29:1.66)-lightMotion*clamp((r.speed-21)*.009,0,.19)
+ return [r.x-yaw*back,r.y+(mobile?2.89:2.37),-r.s+back,yaw,-.147+lightMotion*clamp(r.vy*.008,-.05,.05),lightMotion*r.bank*.079]
 }

@@ -4,8 +4,6 @@
 <title>Paperwake · Flight Club</title>
 <meta name="description" content="Bank between sea stacks, dodge hunters and race through the skies of five islands in a paper glider.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23152842'/%3E%3Cpath d='M4 22L36 6 23 34 18 23 30 11 15 21Z' fill='%23ffdb96'/%3E%3C/svg%3E">
-<link rel="preconnect"  href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Chivo+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sky.css">
 </head><body>
 <canvas id="world" aria-label="Paperwake 3D glider course"></canvas><canvas id="weather" aria-hidden="true"></canvas>
@@ -38,6 +36,7 @@
  <div class="left"><small id="regionName"></small><strong id="score"></strong><div id="health"></div><span id="chain"></span></div>
  <div id="progress"><small id="progressLabel"></small><div id="ticks"></div><div id="task"></div></div>
  <button id="pause" aria-label="Pause flight"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+ <div id="approach" hidden><span id="distance"></span><span class="closing"><i id="fill"></i></span></div>
  <div id="count"></div><div id="warning"></div><div id="feedback"></div>
  <div id="instruments"><strong id="speed"></strong> <small>km/h</small><div id="alt"></div><div id="shards"></div><div id="wind"></div></div>
  <div id="tip"></div><div id="stick" hidden><i></i></div>

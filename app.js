@@ -19,7 +19,7 @@ let pilot={points:0,flights:previous.flights||0,rings:previous.rings||0,centers:
 const reduced={get matches(){return pilot.still}}
 let config={id:0,mode:'Voyage',code:launchCodes[0]},run=null,phase='menu',countdown=0,elapsed=0,dirty=true,last=0,lag=0,finishDelay=0
 let slow=0,bestGhost=[],feedback=0,toastTimer,rollQueued=false,touchBoost=false,stick=null,padBoost=false,padRoll=false,padPause=false
-const held=new Set(), fmt=v=>v.toLocaleString('en-US'), missionKey=c=>c.mode+'-'+c.id+'-'+c.code
+const held=new Set(), fmt=v=>v.toLocaleString('en-US'), missionKey=c=>'glide-'+c.mode+'-'+c.id+'-'+c.code
 const daily=()=>({mode:'Daily',id:Math.floor(Date.parse(utc())/86400000)%5,code:utc().replaceAll('-','')})
 const classics=()=>order.filter(id=>classic[id]?.hits>=8).length
 const charted=()=>islands.filter((_,i)=>pilot.stars[i]?.[0]).length
@@ -201,8 +201,8 @@ $('rank').onclick=$('logbook').onclick=()=>{
  settings()
 }
 function instructions(){
- heading('Bank with A/D or ←/→. Use W/↑ to climb and S/↓ to dive. Drag anywhere to steer on a phone. Release to level out.','p')
- row('Gold rings','Center the white dot inside the gold target on the guide. A chain raises your score.','+100')
+ heading('Bank with A/D or ←/→. Use W/↑ to climb and S/↓ to dive. Drag anywhere to steer on a phone. Release to glide downward. Tap climb to hold altitude.','p')
+ row('Gold rings','Keep the dot inside the ring until the tail passes. On target means you’re lined up. If you see Adjust, steer toward the circle. Chain hits to increase your score.','+100')
  row('Violet rings','Take the smaller violet ring instead of the gold one. Boost through it for four times the base score.','×2')
  row('Boost','Hold Space to trade energy for speed and double ring points. Cyan shards recharge boost. Four repair a heart.','×2')
  row('Barrel roll','Tap Shift or E just before contact. You have 0.68 seconds of cover against red obstacles and hunters.','2.25s')
@@ -228,7 +228,7 @@ function start(practiceIndex=0){
  run=Flight.create({...config,date:utc()});run.checkpoint=practiceIndex;trail.length=particles.length=0;slow=0;resize()
  if(practiceIndex>0&&config.mode==='Training'){
    const point=run.path.rings[practiceIndex-1]
-   Object.assign(run,{s:point.s+.1,x:point.x,y:point.y,n:practiceIndex,marks:Array(practiceIndex).fill('skipped')})
+   Object.assign(run,{s:point.s+Flight.tail+.1,x:point.x,y:point.y,n:practiceIndex,marks:Array(practiceIndex).fill('skipped')})
    for(const obj of [...run.path.hazards,...run.path.items])if(obj.s<=run.s)obj.used=true
  }
  bestGhost=pilot.records[missionKey(config)]?.ghost||[]
@@ -395,7 +395,8 @@ function drawGuide(){
    ctx.globalAlpha=(r.invul-1.1)*.85;ctx.fillStyle=v;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1
  }
  if(pilot.guide){
-   const k=min(6,w/86,h/95),cx=w*.5,cy=h-max(49,h*.094)
+   const k=min(6,w/86,h/(h>570?124:95)),cx=w*.5
+   const cy=h-(h>570?h*.025+46+6.8*k:w>640?max(44,h*.1):34+6.8*k)
    ctx.translate(cx,cy);ctx.scale(k,k)
    ctx.beginPath();ctx.roundRect(-11,-6.8,22,13.6,3);ctx.fillStyle='#07162db0';ctx.fill()
    ctx.lineWidth=.19;ctx.strokeStyle='#ffffff40';ctx.stroke()
@@ -405,8 +406,8 @@ function drawGuide(){
      ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=.39;solid?ctx.fill():ctx.stroke()
    }
    const tx=ring.x-r.x,ty=r.y-ring.y,scale=min(1,7.5/max(.01,abs(tx)),3.85/max(.01,abs(ty)))
-   circle(tx*scale,ty*scale,ring.r*scale,'#ffcf63')
-   if(ring.fork)circle((tx+ring.fork)*scale,ty*scale,ring.r*.61*scale,'#eb84ff')
+   circle(tx*scale,ty*scale,ring.r*scale,Flight.aligned(r,ring)?'#78ffdb':'#ffcf63')
+   if(ring.fork)circle((tx+ring.fork)*scale,ty*scale,ring.r*.61*scale,Flight.aligned(r,Flight.bonus(ring))?'#78ffdb':'#eb84ff')
    const ghost=bestGhost[Math.floor(r.s/2)]
    if(ghost&&pilot.echo)circle((ghost[0]/100-r.x)*scale,(r.y-ghost[1]/100)*scale,.63,'#6fffd4')
    const next=r.path.hazards.find(o=>!o.used&&o.kind==='hawk'&&o.locked)
@@ -427,6 +428,20 @@ function drawGuide(){
 }
 function display(){
  const r=run
+ const nextGate=r.path.rings[r.n]
+ const cue=$('approach')
+ cue.hidden=!nextGate||r.done||phase==='count'
+ if(!cue.hidden){
+   const g=Flight.target(nextGate,r.time)
+   const distance=Flight.gateDistance(r,g)
+   const lined=Flight.aligned(r,g)||(g.fork&&Flight.aligned(r,Flight.bonus(g)))
+   const incoming=Flight.gateETA(r,g)
+   const close=incoming<Flight.cueWindow
+   cue.classList.toggle('locked',!!lined)
+   cue.classList.toggle('near',close)
+   $('distance').textContent=(close?(lined?'On target':'Adjust'):'Ring '+(r.n+1))+' · '+Math.ceil(distance)+' m'
+   $('fill').style.transform='scaleX('+clamp(1-incoming/1.45,0,1)+')'
+ }
  $('count').textContent=phase==='count'?Math.ceil(countdown):''
  $('score').textContent=fmt(r.score)
  $('chain').textContent=r.chain>1?r.chain+' chain':''
@@ -453,7 +468,7 @@ function display(){
  $('boost').style.setProperty('--charge',r.energy+'%')
  $('boost').classList.toggle('engaged',r.boost);$('roll').classList.toggle('engaged',r.roll>0)
  const touch=matchMedia('(pointer: coarse)').matches||innerWidth<650||stick
- $('tip').textContent=r.done?'':r.checkpoint&&r.time<2?'Practice · Gate '+(r.checkpoint+1):r.time<3.7?(touch?'Drag to steer · Release to level out':'WASD or arrows to steer · Hold Space to boost'):r.time<6.4&&pilot.guide?'Keep the white dot inside the gold circle':r.n===3&&!hawk?'Violet gate · Double points':hawk&&r.n<6?(touch?'Tap Roll just before impact':'Press Shift just before impact'):config.mode==='Training'&&r.time<12?'Dive to build speed · Pull up to climb':''
+ $('tip').textContent=r.done?'':r.checkpoint&&r.time<2?'Practice · Gate '+(r.checkpoint+1):r.time<3.7?(touch?(pilot.invert?'Drag down to climb':'Drag up to climb')+' · Release to descend':pilot.invert?'Tap S or ↓ to climb · Release to descend':'Tap W or ↑ to climb · Release to descend'):r.time<6.4&&pilot.guide?'Keep the white dot inside the circle':r.n===3&&!hawk?'Violet gate · Double points':hawk&&r.n<6?(touch?'Tap Roll just before impact':'Press Shift just before impact'):config.mode==='Training'&&r.time<12?'Dive to build speed · Pull up to climb':''
  drawGuide()
 }
 function frame(ms){

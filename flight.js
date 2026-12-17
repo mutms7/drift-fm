@@ -6,6 +6,15 @@ const Flight = (() => {
  const lerp=(a,b,k)=>a+(b-a)*k
  const ease=(v,to,rate,h)=>lerp(v,to,1-exp(-rate*h))
  const step=1/120
+ // Wings clear a ring after the glider's origin crosses it. Keep the
+ // scoring plane identical across aspect ratios and camera settings.
+ const tail=.61, cueWindow=.68
+ const cruiseSpeed=path=>20+path.difficulty*1.04
+ const gateDistance=(r,g)=>g.s+tail-r.s
+ const gateETA=(r,g)=>gateDistance(r,g)/(r.speed*cos(r.pitch*.64))
+ function aligned(r,g){
+   return (r.x-g.x)**2+(r.y-g.y)**2<=g.r*g.r
+ }
  const islands=['Afterglow','Daybreak','Evergreen','Blue Hour','Orbit']
  const modes=['Voyage','Gale','Daily','Endless','Training']
  const objectives=['Center 5 rings','Boost through 6 rings','Deflect 2 hunters','Chain 10 rings','Finish without damage']
@@ -25,7 +34,7 @@ const Flight = (() => {
    let s=0,x=0,y=7,dx=0
    const rings=[],hazards=[],items=[],nodes=[{x,y,s}]
    const width=2.95-.19*difficulty,initial=sign()
-   const gap=37-difficulty*1.35
+   const gap=54-difficulty*1.9
    const style=Math.floor(rand()*3)
    for(let i=0;i<count;i++){
      const last=i===count-1
@@ -37,7 +46,7 @@ const Flight = (() => {
      if(i>=count-3)x=last?0:clamp(x,-(count-1-i)*5,(count-1-i)*5)
      const floor=3.7,ceiling=12.6
      y=i===0?6.7:last?7:clamp(y+clamp(2.6*cos(i*.97+style)+rand()*4-2+(7-y)*.28,-3.6,3.6),floor,ceiling)
-     s+=i===0?43:gap*(.94+rand()*.18)
+     s+=i===0?52:gap*(.94+rand()*.18)
      const prev=nodes[i],g={x,y,s,r:width+(i<2?.42:0),sway:gale&&!last?.8:0,phase:rand()*PI*2}
      nodes.push(g);rings.push(g)
      const mid={s:lerp(prev.s,s,.51),x:lerp(prev.x,x,.51),y:lerp(prev.y,y,.51)}
@@ -92,7 +101,7 @@ const Flight = (() => {
  }
  function create(config){
    const path=generate(config)
-   return {config,path,s:0,x:0,y:7,vx:0,vy:0,speed:config.mode==='Training'?12.8:15.6+path.difficulty*.82,bank:0,pitch:0,wind:0,
+   return {config,path,s:0,x:0,y:7,vx:0,vy:0,speed:config.mode==='Training'?16.4:cruiseSpeed(path),bank:0,pitch:0,wind:0,
      time:0,chapter:0,cleared:0,localHits:0,n:0,hits:0,score:0,chain:0,bestChain:0,perfect:0,parries:0,doubles:0,
      bonus:0,hp:3,damage:0,shards:0,energy:75,cool:0,roll:0,spin:1,invul:0,events:[],marks:[],ghost:[],
      done:false,won:false,stall:false,boost:false,spent:false,closeCalls:0}
@@ -138,10 +147,10 @@ const Flight = (() => {
      r.closeCalls++;r.score+=80;event(r,'parry','Near miss +80',o)
    }
  }
- function gate(r,g){
+ function gate(r,g,at){
    const split=g.fork&&bonus(g)
-   if(split&&hypot(r.x-split.x,r.y-split.y)<=split.r){g=split;r.bonus++}
-   const hit=hypot(r.x-g.x,r.y-g.y)/g.r
+   if(split&&aligned(at,split)){g=split;r.bonus++}
+   const hit=hypot(at.x-g.x,at.y-g.y)/g.r
    if(hit<=1){
      const perfect=hit<=.43
      r.hits++;r.localHits++;r.chain++;r.bestChain=max(r.bestChain,r.chain)
@@ -156,11 +165,12 @@ const Flight = (() => {
      if(r.config.mode==='Endless'){r.invul=0;damage(r,'Ring missed')}
      else event(r,'miss','Miss')
    }
+   r.exitRing={...g,c:hit<=1?[.4,1,.86]:[1,.48,.44]}
    r.n++
    if(r.n===r.path.count&&!r.done){
      if(r.config.mode==='Endless'){
-       r.cleared+=r.n;r.chapter++;r.s-=r.path.length
-       r.path=generate(r.config,r.chapter);r.n=0;r.marks=[]
+       r.cleared+=r.n;r.chapter++;r.s-=r.path.length+tail
+       r.path=generate(r.config,r.chapter);r.exitRing=null;r.n=0;r.marks=[]
        if(r.localHits===r.path.count)r.hp=min(3,r.hp+1)
        r.localHits=0;event(r,'chapter','Sector '+(r.chapter+1))
      }else{r.done=true;r.won=r.hits>=r.path.goal}
@@ -170,6 +180,7 @@ const Flight = (() => {
    if(r.done)return
    r.time+=h
    const {path}=r
+   const prevS=r.s,prevX=r.x,prevY=r.y
    const training=r.config.mode==='Training',gale=r.config.mode==='Gale'
    const steer=clamp(input.x||0,-1,1),pull=clamp(input.y||0,-1,1)
    r.invul=max(0,r.invul-h);r.cool=max(0,r.cool-h);r.roll=max(0,r.roll-h)
@@ -181,19 +192,22 @@ const Flight = (() => {
    r.boost=!!input.boost&&!r.spent&&r.energy>0
    r.energy=clamp(r.energy+h*(r.boost?-27:2.6),0,100)
    if(!r.energy)r.spent=true
-   // Assisted trim stabilizes pitch when released. Lift scales with airspeed
+   // Neutral trim supports only 79% of weight. With no pitch input the
+   // glider sinks even in ground effect. Lift scales with airspeed
    // squared and tilts into the turn. Induced drag rises in steep banks.
    r.bank=ease(r.bank,steer*.99,steer?6.7:9,h)
-   r.pitch=ease(r.pitch,pull*.56,7,h)
-   const cruise=(training?12.8:15.6+path.difficulty*.82)
+   r.pitch=ease(r.pitch,pull*.56,pull?7:11,h)
+   const cruise=(training?16.4:cruiseSpeed(path))
    const pressure=(r.speed/cruise)**2
-   const trim=clamp(1/max(.1,pressure),.28,1.67)
-   const lift=9.81*pressure*(trim+r.pitch*2.2/max(.55,pressure))
+   const trim=clamp(.79/max(.1,pressure),.2,1.4)
+   const lift=9.81*pressure*(trim+r.pitch*2.52/max(.55,pressure))
    const drag=(pressure-1)*5.9+1.08*r.bank*r.bank+1.4*r.pitch*r.pitch
    r.speed=clamp(r.speed+h*((r.boost?16:0)-drag-6.9*sin(r.pitch)-r.vy*.11+(r.stall?7:0)),cruise*.60,cruise*1.87)
    r.stall=r.speed<cruise*(r.stall?.88:.755)&&!r.boost
-   const ground=max(0,2.0-r.y)
-   const vert=lift*(.56+.44*cos(r.bank))*(r.stall?.26:1)-9.81-1.57*r.vy+ground*2.1
+   const cushion=max(0,1.8-r.y)*.56
+   // Let go after a climb and the rising wing sheds its excess lift quickly.
+   const damping=1.57+(r.vy>0?1.8*(1-abs(pull)):0)
+   const vert=lift*(.56+.44*cos(r.bank))*(r.stall?.26:1)-9.81-damping*r.vy+cushion
    r.vy=clamp(r.vy+vert*h,-9,8)
    const gust=gale?5.4:r.config.id===1?2.1:0
    r.wind=gust*sin(r.s*.055+path.phase)*sin(r.time*.65)
@@ -226,8 +240,13 @@ const Flight = (() => {
    }
    if(r.config.mode!=='Endless'&&r.ghost.length<=Math.floor(r.s/2))r.ghost.push([Math.round(r.x*100),Math.round(r.y*100)])
    const g=path.rings[r.n]
-   if(r.s>=g.s)gate(r,target(g,r.time))
+   if(gateDistance(r,g)<=0){
+     // Sample the crossing, not a later position on the far side of the rim.
+     const f=clamp((g.s+tail-prevS)/(r.s-prevS),0,1)
+     const at={x:lerp(prevX,r.x,f),y:lerp(prevY,r.y,f)}
+     gate(r,target(g,r.time-h*(1-f)),at)
+   }
  }
- return {rng,create,generate,channel,step,tick,target,bonus,mission,islands,modes,objectives}
+ return {rng,create,generate,channel,step,tick,target,bonus,mission,gateDistance,gateETA,cueWindow,aligned,tail,islands,modes,objectives}
 })()
 if(typeof module!=='undefined')module.exports=Flight
