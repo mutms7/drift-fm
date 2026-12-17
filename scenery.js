@@ -342,7 +342,9 @@ function animate(t){
  tri(at(0,0,.21),at(0,0,-.22),elbow,ink);tri(elbow,tip,at(.24*k,0,-.16),ink)}
  }
 
- airframe((x,y,z)=>[(aspect<.9?-2:-4.8)+x*.72+z*.69,6.55+y+sin(t*.9)*.18,10+x*.69-z*.72],-.28+.09*sin(t),.14,aspect<.9?.67:1.12)
+ const mid=aspect>=.9&&aspect<1.58
+ const height=mid?9.55:aspect<.9?7.7:7.65
+ airframe((x,y,z)=>[(aspect<.9?-2:-4.8)+x*.72+z*.69,height+y+sin(t*.9)*.18,10+x*.69-z*.72],-.28+.09*sin(t),.14,aspect<.9?.67:1.12)
  upload(moving,data)
 }
 // Painter's algorithm for devices where WebGL is disabled.
